@@ -1,0 +1,63 @@
+/* SonoForge Studio — sound comparison page (uses the tokens of style.css).
+   Two data colours, the same on every plot: recording blue, synthesis terracotta. */
+:root { --real: #4f7fae; --synth: #c9674a; }
+@media (prefers-color-scheme: dark) { :root { --real: #7fabd6; --synth: #e08a6d; } }
+
+.cmp-layout { display: grid; grid-template-columns: 256px minmax(0, 1fr); height: calc(100vh - 48px); }
+.cmp-list { border-right: 1px solid var(--border); overflow-y: auto; scrollbar-width: thin; padding: var(--s3); }
+.cmp-list-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 600; margin: var(--s1) var(--s2) var(--s2); }
+.cmp-item { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s2); width: 100%; text-align: left; background: none; color: var(--text);
+  border: 0; border-radius: var(--r); padding: 6px var(--s2); cursor: pointer; font: inherit; font-size: 13px; transition: background var(--fast); }
+.cmp-item:hover { background: var(--surface-2); }
+.cmp-item.active { background: var(--surface-3); }
+.cmp-item.active .nm { font-weight: 600; }
+.cmp-item:focus-visible { outline-offset: -2px; }
+.cmp-item[disabled] { color: var(--muted); cursor: not-allowed; }
+.cmp-item .sub { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.cmp-badge { font: 11px var(--mono); white-space: nowrap; align-self: center; }
+.cmp-badge.good, .cmp-norm .good { color: var(--ok); }
+.cmp-badge.mid, .cmp-norm .mid { color: var(--warn); }
+.cmp-badge.low, .cmp-norm .low { color: var(--err); }
+.cmp-note { margin: var(--s4) var(--s2) 0; }
+
+.cmp-main { overflow-y: auto; padding: var(--s5) 32px 48px; }
+.cmp-main > * { max-width: 1040px; margin-inline: auto; }
+.cmp-main > * + * { margin-top: var(--s5); }
+.cmp-head { display: flex; justify-content: space-between; gap: var(--s5); align-items: flex-start; }
+.cmp-head p { margin-top: var(--s1); }
+.cmp-score { text-align: right; min-width: 220px; }
+.cmp-score-num { font: 34px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.cmp-norm { margin-top: var(--s1); }
+.cmp-norm #cmp-norm { font: 18px var(--mono); }
+.cmp-card-title { font-size: 13px; font-weight: 600; margin-bottom: var(--s2); }
+.cmp-card-title .muted { font-weight: 400; margin-left: var(--s1); }
+
+.cmp-player { border: 0; padding: 0; }
+.cmp-transport { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
+.cmp-transport > .primary { min-width: 64px; }
+.cmp-ab { display: inline-flex; }
+.cmp-ab .btn { border-radius: var(--r) 0 0 var(--r); }
+.cmp-ab .btn + .btn { border-radius: 0 var(--r) var(--r) 0; margin-left: -1px; }
+.cmp-ab .btn.active { background: var(--surface-3); font-weight: 600; }
+#btn-a.active { box-shadow: inset 0 -3px var(--real); }
+#btn-b.active { box-shadow: inset 0 -3px var(--synth); }
+.cmp-check { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; cursor: pointer; }
+.cmp-canvas { width: 100%; display: block; }
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--s5); }
+.cmp-parts { display: flex; flex-direction: column; gap: 9px; }
+.cmp-part { display: grid; grid-template-columns: 112px 1fr 44px; gap: var(--s2); align-items: center; font-size: 12px; }
+.cmp-bar { height: 6px; background: var(--grid); }
+.cmp-bar > span { display: block; height: 100%; background: var(--wave); }
+.cmp-part .v { text-align: right; font-family: var(--mono); color: var(--muted); }
+.cmp-legend { display: flex; gap: var(--s4); font-size: 12px; color: var(--muted); margin-top: 6px; }
+.cmp-legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.cmp-error { color: var(--err); }
+
+@media (max-width: 820px) {
+  .cmp-layout { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .cmp-list { border-right: 0; border-bottom: 1px solid var(--border); max-height: 260px; }
+  .cmp-main { padding: var(--s4) var(--s4) var(--s5); }
+  .cmp-head { flex-direction: column; }
+  .cmp-score { text-align: left; }
+  .cmp-grid { grid-template-columns: minmax(0, 1fr); }
+}

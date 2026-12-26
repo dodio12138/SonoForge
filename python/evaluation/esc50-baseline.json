@@ -1,0 +1,354 @@
+[
+ {
+  "class": "door_wood_knock",
+  "preset": "wooden_door_knock",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.21,
+  "distance_synth_vs_real": 7.635,
+  "ratio": 36.32,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "mod_0.5-2Hz",
+    "z": 11.69
+   },
+   {
+    "feature": "centroid_slope",
+    "z": 11.4
+   },
+   {
+    "feature": "mod_8-32Hz",
+    "z": 2.84
+   },
+   {
+    "feature": "mfcc8",
+    "z": 2.14
+   },
+   {
+    "feature": "mfcc5",
+    "z": 1.84
+   }
+  ]
+ },
+ {
+  "class": "clock_tick",
+  "preset": "wall_clock",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.195,
+  "distance_synth_vs_real": 27.831,
+  "ratio": 142.98,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "centroid_slope",
+    "z": 11.7
+   },
+   {
+    "feature": "mod_2-8Hz",
+    "z": 3.42
+   },
+   {
+    "feature": "mfcc5",
+    "z": 3.09
+   },
+   {
+    "feature": "mod_0.5-2Hz",
+    "z": 2.7
+   },
+   {
+    "feature": "mfcc6_var",
+    "z": 2.53
+   }
+  ]
+ },
+ {
+  "class": "glass_breaking",
+  "preset": "physical_glass_shatter",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.363,
+  "distance_synth_vs_real": 1.779,
+  "ratio": 4.9,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "crest_db",
+    "z": 3.83
+   },
+   {
+    "feature": "attack_rise_db",
+    "z": 2.12
+   },
+   {
+    "feature": "mfcc3",
+    "z": 1.93
+   },
+   {
+    "feature": "hf_ratio",
+    "z": 1.93
+   },
+   {
+    "feature": "log_attack_time",
+    "z": 1.79
+   }
+  ]
+ },
+ {
+  "class": "water_drops",
+  "preset": "physical_tap_drip",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.429,
+  "distance_synth_vs_real": 2.196,
+  "ratio": 5.12,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "mfcc4",
+    "z": 4.05
+   },
+   {
+    "feature": "mfcc3",
+    "z": 3.17
+   },
+   {
+    "feature": "mfcc0",
+    "z": 3.02
+   },
+   {
+    "feature": "mfcc0_var",
+    "z": 2.7
+   },
+   {
+    "feature": "spread_hz",
+    "z": 2.35
+   }
+  ]
+ },
+ {
+  "class": "pouring_water",
+  "preset": "physical_water_pour",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.322,
+  "distance_synth_vs_real": 3.649,
+  "ratio": 11.34,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "effective_duration",
+    "z": 4.53
+   },
+   {
+    "feature": "spread_hz",
+    "z": 4.49
+   },
+   {
+    "feature": "mfcc1",
+    "z": 4.17
+   },
+   {
+    "feature": "mfcc0",
+    "z": 2.83
+   },
+   {
+    "feature": "mfcc4_var",
+    "z": 2.73
+   }
+  ]
+ },
+ {
+  "class": "thunderstorm",
+  "preset": "physical_thunder",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.359,
+  "distance_synth_vs_real": 4.542,
+  "ratio": 12.66,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "mfcc0",
+    "z": 5.16
+   },
+   {
+    "feature": "decay_db_s",
+    "z": 4.87
+   },
+   {
+    "feature": "mfcc0_var",
+    "z": 4.55
+   },
+   {
+    "feature": "mfcc1",
+    "z": 4.31
+   },
+   {
+    "feature": "mod_0.5-2Hz",
+    "z": 2.2
+   }
+  ]
+ },
+ {
+  "class": "crackling_fire",
+  "preset": "campfire",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.393,
+  "distance_synth_vs_real": 2.596,
+  "ratio": 6.61,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "mod_2-8Hz",
+    "z": 3.53
+   },
+   {
+    "feature": "mfcc3_var",
+    "z": 3.23
+   },
+   {
+    "feature": "mfcc2",
+    "z": 3.02
+   },
+   {
+    "feature": "mod_8-32Hz",
+    "z": 2.64
+   },
+   {
+    "feature": "mfcc2_var",
+    "z": 2.6
+   }
+  ]
+ },
+ {
+  "class": "wind",
+  "preset": "wind_gusts",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.389,
+  "distance_synth_vs_real": 2.558,
+  "ratio": 6.57,
+  "detector_auc": 0.969,
+  "furthest_features": [
+   {
+    "feature": "flatness",
+    "z": 3.24
+   },
+   {
+    "feature": "mod_2-8Hz",
+    "z": 3.0
+   },
+   {
+    "feature": "mod_8-32Hz",
+    "z": 2.81
+   },
+   {
+    "feature": "mfcc0",
+    "z": 2.77
+   },
+   {
+    "feature": "mfcc2",
+    "z": 2.38
+   }
+  ]
+ },
+ {
+  "class": "engine",
+  "preset": "physical_car_rev",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.302,
+  "distance_synth_vs_real": 3.967,
+  "ratio": 13.15,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "mfcc4_var",
+    "z": 6.49
+   },
+   {
+    "feature": "attack_rise_db",
+    "z": 4.6
+   },
+   {
+    "feature": "mfcc6_var",
+    "z": 3.92
+   },
+   {
+    "feature": "mfcc5_var",
+    "z": 3.69
+   },
+   {
+    "feature": "mfcc3_var",
+    "z": 3.21
+   }
+  ]
+ },
+ {
+  "class": "fireworks",
+  "preset": "physical_explosion",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.569,
+  "distance_synth_vs_real": 3.166,
+  "ratio": 5.56,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "mfcc1",
+    "z": 3.55
+   },
+   {
+    "feature": "mod_2-8Hz",
+    "z": 3.44
+   },
+   {
+    "feature": "tc_to_total",
+    "z": 3.31
+   },
+   {
+    "feature": "mfcc0_var",
+    "z": 2.88
+   },
+   {
+    "feature": "mod_8-32Hz",
+    "z": 2.7
+   }
+  ]
+ },
+ {
+  "class": "church_bells",
+  "preset": "small_temple_bell",
+  "real_clips": 40,
+  "synth_clips": 24,
+  "distance_real_vs_real": 0.26,
+  "distance_synth_vs_real": 52.131,
+  "ratio": 200.4,
+  "detector_auc": 1.0,
+  "furthest_features": [
+   {
+    "feature": "hf_ratio",
+    "z": 23.48
+   },
+   {
+    "feature": "mod_2-8Hz",
+    "z": 18.94
+   },
+   {
+    "feature": "centroid_slope",
+    "z": 13.42
+   },
+   {
+    "feature": "mod_0.5-2Hz",
+    "z": 12.87
+   },
+   {
+    "feature": "mfcc11",
+    "z": 12.55
+   }
+  ]
+ }
+]

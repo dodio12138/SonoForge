@@ -1,0 +1,544 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonoforge.dev/schemas/soundgraph-v0.1.schema.json",
+  "title": "SonoForge Sound Graph v0.1",
+  "description": "Structural schema for sonoforge.soundgraph project files. Node-specific parameter ranges, port kinds, cycles and macro bindings are validated by the engine (`sonoforge validate`), which is authoritative. Intended for editors, LLM structured output and CI.",
+  "type": "object",
+  "required": [
+    "format",
+    "schema_version",
+    "engine_min_version",
+    "project_id",
+    "name",
+    "audio",
+    "seed",
+    "nodes",
+    "connections"
+  ],
+  "properties": {
+    "format": {
+      "const": "sonoforge.soundgraph"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.1\\.[0-9]+$"
+    },
+    "engine_min_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "sample_rate",
+        "output_channels"
+      ],
+      "properties": {
+        "sample_rate": {
+          "type": "number",
+          "minimum": 8000,
+          "maximum": 384000
+        },
+        "output_channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "max_block_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        }
+      },
+      "additionalProperties": false
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/connection"
+      }
+    },
+    "macros": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "number"
+          },
+          {
+            "$ref": "#/$defs/macro"
+          }
+        ]
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/binding"
+      }
+    },
+    "automation": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/automation_track"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      }
+    },
+    "render": {
+      "$ref": "#/$defs/render"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "ui": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "node_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+    },
+    "port_ref": {
+      "type": "object",
+      "required": [
+        "node",
+        "port"
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/identifier"
+        },
+        "port": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "additionalProperties": false
+    },
+    "param_ref": {
+      "type": "object",
+      "required": [
+        "node",
+        "parameter"
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/identifier"
+        },
+        "parameter": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "node_version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "$ref": "#/$defs/node_type"
+        },
+        "node_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "integer",
+              "boolean",
+              "string"
+            ]
+          }
+        },
+        "ui": {
+          "type": "object"
+        }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/port_ref"
+        },
+        "to": {
+          "$ref": "#/$defs/port_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "macro": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "integer",
+            "boolean",
+            "string"
+          ]
+        },
+        "type": {
+          "enum": [
+            "float",
+            "int",
+            "bool",
+            "enum"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "variation": {
+          "description": "Take-to-take variation of a float macro, as a fraction of maximum - minimum: compiled value = value + N(0,1) * variation * (maximum - minimum), clamped to [minimum, maximum]; drawn from the project seed and the macro id (and from the event_id for live triggers). Needs type float, minimum and maximum.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "default": 0
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "stops": {
+          "description": "UI hint: labelled positions on a float macro (e.g. materials).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "variation"
+        ],
+        "properties": {
+          "variation": {
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "minimum",
+          "maximum"
+        ],
+        "properties": {
+          "type": {
+            "const": "float"
+          }
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "source",
+        "target"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^macros\\.[^.]+$"
+        },
+        "target": {
+          "$ref": "#/$defs/param_ref"
+        },
+        "transform": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "linear",
+                "clamped_linear",
+                "exponential",
+                "lookup",
+                "piecewise"
+              ]
+            },
+            "scale": {
+              "type": "number"
+            },
+            "offset": {
+              "type": "number"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "table": {
+              "type": [
+                "object",
+                "array"
+              ]
+            },
+            "interpolation": {
+              "enum": [
+                "linear",
+                "log"
+              ]
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "piecewise"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "points"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "automation_track": {
+      "type": "object",
+      "required": [
+        "target",
+        "points"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/param_ref"
+        },
+        "interpolation": {
+          "enum": [
+            "step",
+            "linear"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "frame",
+              "value"
+            ],
+            "properties": {
+              "frame": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "frame",
+        "target",
+        "type"
+      ],
+      "properties": {
+        "frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target": {
+          "$ref": "#/$defs/port_ref"
+        },
+        "type": {
+          "const": "trigger"
+        },
+        "event_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jitter_ms": {
+          "description": "Timing variation: the trigger moves by a uniform offset within +-jitter_ms, drawn from the project seed and the event's index; never before frame 0. Automation does not move.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "asset": {
+      "type": "object",
+      "required": [
+        "id",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "pattern": "(^/|\\\\|(^|/)\\.\\.(/|$)|^[A-Za-z]:)"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "render": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "tail",
+            "fixed"
+          ]
+        },
+        "duration_frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tail_threshold_db": {
+          "type": "number",
+          "minimum": -200,
+          "maximum": 0
+        },
+        "tail_hold_frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_frames": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "fixed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "duration_frames"
+        ]
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "sonoforge.soundgraph",
+  "schema_version": "0.1.0",
+  "engine_min_version": "0.1.0",
+  "project_id": "example-sine-test",
+  "name": "sine_test",
+  "audio": {"sample_rate": 48000, "output_channels": 1, "max_block_frames": 256},
+  "seed": 1,
+  "nodes": [
+    {"id": "osc", "type": "sf.source.sine", "node_version": 1, "enabled": true,
+     "parameters": {"frequency_hz": 440.0, "gain": 0.0}},
+    {"id": "out", "type": "sf.io.output", "node_version": 1, "enabled": true, "parameters": {}}
+  ],
+  "connections": [
+    {"from": {"node": "osc", "port": "audio_out"}, "to": {"node": "out", "port": "audio_in"}}
+  ],
+  "automation": [
+    {"target": {"node": "osc", "parameter": "gain"}, "interpolation": "linear",
+     "points": [{"frame": 0, "value": 0.0}, {"frame": 4800, "value": 0.3}, {"frame": 43200, "value": 0.3},
+                {"frame": 48000, "value": 0.0}]},
+    {"target": {"node": "osc", "parameter": "frequency_hz"}, "interpolation": "step",
+     "points": [{"frame": 0, "value": 440.0}, {"frame": 24000, "value": 660.0}]}
+  ],
+  "render": {"mode": "fixed", "duration_frames": 48000},
+  "metadata": {"description": "A sine tone that checks the pipeline: fade in, fade out and a step in frequency."}
+}

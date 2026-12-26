@@ -1,0 +1,253 @@
+"""The sound open in the Studio, shared by the page and an AI (tools/mcp/server.py).
+
+One document, two editors. The page sends its document whenever it renders;
+the AI's changes are checked and measured here first, then the page picks them
+up, plays them and keeps them undoable. Nothing here starts a model or costs money.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import math
+import tempfile
+import threading
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import described
+from described import Refused, read
+from text_to_sound import validate
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _tools():
+    missing = described.libraries()
+    if missing:
+        raise Refused(503, missing)
+    import describe  # noqa: PLC0415
+    import design  # noqa: PLC0415
+    return describe, design
+
+
+def _is_number(v: object) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _split(sound: object) -> tuple[str, int]:
+    """described:<folder>:<version>"""
+    parts = sound.split(":") if isinstance(sound, str) else []
+    if len(parts) != 3 or parts[0] != "described" or not parts[2].isdecimal():
+        raise Refused(404, f"no such sound: {sound}")
+    return parts[1], int(parts[2])
+
+
+class Live:
+    def __init__(self, binary: Path, registry: list[dict], projects, load):
+        self.binary, self.projects, self.load = binary, projects, load
+        self.registry = {n["type"]: n for n in registry}
+        self.cond = threading.Condition()
+        self.work = threading.Lock()       # one AI request at a time; the page never waits for it
+        self.now: dict | None = None       # {id, doc}
+        self.rev = 0                       # counts every change
+        self.ai: dict = {"rev": 0}         # the AI's last change
+        self.measured: tuple[str, list[str], bytes] | None = None
+
+    # ---- the page ------------------------------------------------------------
+    def snapshot(self) -> dict:
+        return {"rev": self.rev, **(self.now or {"id": None, "doc": None}), "ai": self.ai}
+
+    def push(self, data: dict) -> dict:
+        doc = data.get("doc")
+        if not isinstance(data.get("id"), str) or not isinstance(doc, dict) or doc.get("format") != "sonoforge.soundgraph":
+            raise Refused(400, "id and doc are required")
+        with self.cond:
+            if data.get("seen", 0) < self.ai["rev"]:
+                return {"ok": False, "stale": True}       # the AI's change is on its way to this page
+            self.rev += 1
+            self.now = {"id": data["id"], "doc": doc}
+            return {"ok": True}
+
+    def wait(self, seen: int, seconds: float = 20) -> dict:
+        with self.cond:
+            self.cond.wait_for(lambda: self.ai["rev"] > seen, seconds)
+            return self.snapshot()
+
+    def _publish(self, sound: str, doc: dict, why: str, changes: list[str], expected: int | None = None) -> None:
+        with self.cond:
+            if expected is not None and self.rev != expected:
+                raise Refused(409, "the user changed the sound meanwhile; look again, then repeat the change")
+            self.rev += 1
+            self.now = {"id": sound, "doc": doc}
+            self.ai = {"rev": self.rev, "why": why, "changes": changes}
+            self.cond.notify_all()
+
+    # ---- the AI --------------------------------------------------------------
+    def _measure(self, doc: dict) -> tuple[list[str], bytes]:
+        key = json.dumps({k: v for k, v in doc.items() if k not in ("ui", "metadata", "name")}, sort_keys=True)
+        if self.measured and self.measured[0] == key:
+            return self.measured[1:]
+        _, design = _tools()
+        bad = [d for d in validate(doc, self.binary) if d.get("severity") == "error"]
+        if bad:
+            raise Refused(422, "the engine refuses this: " + "; ".join(f"{d.get('field_path') or d.get('node_id') or ''} {d['message']}" for d in bad[:6]))
+        try:
+            y = design.render(doc, self.binary)
+        except design.SheetError as e:
+            raise Refused(422, str(e)) from None
+        if design.peak_db(y) < -150:
+            raise Refused(422, "the sound is silent like this")
+        notes = [f"length {len(y) / design.SR:.2f} s, peak {design.peak_db(y):.1f} dBFS"] + design.report({}, y, {})
+        with tempfile.TemporaryDirectory(prefix="sonoforge-live-") as tmp:
+            path = Path(tmp) / "p.png"
+            design.picture(y, str(path))
+            self.measured = (key, notes, path.read_bytes())
+        return self.measured[1:]
+
+    def _current(self) -> tuple[int, str, dict]:
+        with self.cond:
+            if not self.now:
+                raise Refused(409, "no sound is open; open one first")
+            return self.rev, self.now["id"], json.loads(json.dumps(self.now["doc"]))
+
+    def sounds(self) -> dict:
+        return {"described": [{"id": f"described:{s['id']}:{v['v']}", "description": s["prompt"],
+                               "verdict": (v["rating"] or {}).get("verdict"), "said": described.said(v["rating"])}
+                              for s in described.sounds() for v in s["versions"]],
+                "projects": [{"id": p["id"], "description": p["description"]} for p in self.projects().values()]}
+
+    def look(self) -> dict:
+        with self.work:
+            _, sound, doc = self._current()
+            notes, png = self._measure(doc)
+        nodes = {}
+        for n in doc["nodes"]:
+            nodes[n["id"]] = {"type": n["type"], "parameters": n.get("parameters", {})}
+            if not n.get("enabled", True):
+                nodes[n["id"]]["enabled"] = False
+            if at := self._times(doc, n["id"]):
+                nodes[n["id"]]["at_s"] = at
+        out = {"id": sound, "name": doc.get("name"), "description": (doc.get("metadata") or {}).get("description", ""), "nodes": nodes,
+               "connections": [f"{c['from']['node']}.{c['from']['port']} -> {c['to']['node']}.{c['to']['port']}" for c in doc.get("connections", [])],
+               "macros": {k: m.get("value") if isinstance(m, dict) else m for k, m in (doc.get("macros") or {}).items()},
+               "driven": self._driven(doc), "seed": doc.get("seed"), "measured": notes}
+        if sound.startswith("described:"):
+            base = described.version(*_split(sound))
+            rating = read(Path(f"{base}.rating.json"))
+            out["listener"] = {"verdict": rating["verdict"], "said": described.said(rating)} if rating else "not rated yet"
+            out["design_sheet"] = read(Path(f"{base}.sheet.json"))
+        return {**out, "picture_png": base64.b64encode(png).decode("ascii")}
+
+    @staticmethod
+    def _times(doc: dict, node: str) -> list[float]:
+        sr = doc["audio"]["sample_rate"]
+        return [round(e["frame"] / sr, 4) for e in doc.get("events") or [] if e["target"]["node"] == node]
+
+    @staticmethod
+    def _driven(doc: dict) -> dict[str, str]:
+        """Parameters whose own value has no effect, and what sets them instead."""
+        def name(t: dict) -> str:
+            return f"{t['target']['node']}.{t['target']['parameter']}"
+        out = {name(b): "macro." + str(b.get("source", "")).removeprefix("macros.") for b in doc.get("bindings") or []}
+        return {**out, **{name(a): "a curve over time" for a in doc.get("automation") or []}}
+
+    def _apply(self, doc: dict, changes: dict) -> list[str]:
+        nodes, driven, lines = {n["id"]: n for n in doc["nodes"]}, self._driven(doc), []
+        for key, value in changes.items():
+            owner, _, param = key.partition(".")
+            if key == "seed":
+                if type(value) is not int or value < 0:
+                    raise Refused(400, "seed must be a whole number, 0 or more")
+                old, doc["seed"] = doc.get("seed"), value
+            elif owner == "macro":
+                macro = (doc.get("macros") or {}).get(param)
+                if macro is None or not _is_number(value):
+                    raise Refused(400, f"no macro '{param}', or its value is not a number")
+                if isinstance(macro, dict):
+                    old, macro["value"] = macro.get("value"), value
+                else:
+                    old, doc["macros"][param] = macro, value
+            elif owner not in nodes:
+                raise Refused(400, f"no node '{owner}'; there are: {', '.join(nodes)}")
+            elif param == "enabled":
+                if not isinstance(value, bool):
+                    raise Refused(400, f"{key} must be true or false")
+                old, nodes[owner]["enabled"] = nodes[owner].get("enabled", True), value
+            elif param == "at_s":
+                old = self._times(doc, owner)
+                if not old or not isinstance(value, list) or not value or not all(_is_number(t) and 0 <= t < 600 for t in value):
+                    raise Refused(400, f"{key} must be a list of times in seconds, for a node that is triggered")
+                first = next(e for e in doc["events"] if e["target"]["node"] == owner)
+                rest = [e for e in doc["events"] if e["target"]["node"] != owner]
+                new = [{**first, "frame": round(t * doc["audio"]["sample_rate"])} for t in value]
+                doc["events"] = [{**e, "event_id": k + 1} for k, e in enumerate(sorted(rest + new, key=lambda e: e["frame"]))]
+            else:
+                known = {p["id"]: p for p in self.registry.get(nodes[owner]["type"], {}).get("parameters", [])}
+                if param not in known:
+                    raise Refused(400, f"{nodes[owner]['type']} has no parameter '{param}'; it has: {', '.join(known)}")
+                if key in driven:
+                    raise Refused(400, f"{key} is set by {driven[key]}" + (", change that instead" if driven[key].startswith("macro.") else ""))
+                if not (_is_number(value) or isinstance(value, (str, bool))):
+                    raise Refused(400, f"{key}: bad value")
+                params = nodes[owner].setdefault("parameters", {})
+                old, params[param] = params.get(param, known[param].get("default")), value
+            if old != value:
+                lines.append(f"{key} {json.dumps(old, ensure_ascii=False)} → {json.dumps(value, ensure_ascii=False)}")
+        return lines
+
+    def change(self, data: dict) -> dict:
+        changes, why = data.get("changes"), described.text(data.get("why", ""), "why", False)
+        if not isinstance(changes, dict) or not changes:
+            raise Refused(400, 'changes must look like {"hit.contact_ms": 0.2}')
+        with self.work:
+            rev, sound, doc = self._current()
+            before, _ = self._measure(doc)
+            lines = self._apply(doc, changes)
+            if not lines:
+                raise Refused(400, "those are already the values")
+            after, png = self._measure(doc)
+            self._publish(sound, doc, why, lines, expected=rev)
+        return {"changed": lines, "before": before, "after": after, "picture_png": base64.b64encode(png).decode("ascii")}
+
+    def open(self, data: dict) -> dict:
+        sound, known = data.get("id"), self.projects()
+        if isinstance(sound, str) and sound in known:
+            doc = self.load(ROOT / known[sound]["id"]) or {}
+        else:
+            doc = described.document(*_split(sound))
+        self._publish(sound, doc, "", [])
+        return self.look()
+
+    def create(self, data: dict) -> dict:
+        describe, design = _tools()
+        sheet, base, why = data.get("sheet"), data.get("revises"), described.text(data.get("why", ""), "why", False)
+        if not isinstance(sheet, dict):
+            raise Refused(400, "sheet must be a design sheet object; see the guide")
+        with self.work:
+            started, more = time.time(), {}
+            if base:
+                folder, v = _split(base)
+                old = described.version(folder, v)
+                prompt = read(Path(f"{old}.meta.json")).get("prompt", "")
+                more = {"based_on": v, "feedback": described.said(read(Path(f"{old}.rating.json"))) or why}
+            else:
+                folder, prompt = described.new_folder(), str(sheet.get("description") or sheet.get("name") or "")
+            try:
+                doc, y, notes = design.build(sheet, self.binary)
+            except design.SheetError as e:
+                raise Refused(422, f"the sheet has a mistake, nothing was made: {e}") from None
+            who = SimpleNamespace(session=None, model="mcp", cost=0.0, tokens={})
+            path = describe.write({"sheet": sheet, "doc": doc, "y": y, "notes": notes, "words": why}, who,
+                                  described.FOLDER / folder, prompt, time.time() - started, **more)
+            sound = f"described:{folder}:{path.name[1:]}"
+            self._publish(sound, doc, why, [])
+        return {"id": sound, "measured": notes, "picture_png": base64.b64encode(Path(f"{path}.png").read_bytes()).decode("ascii")}
+
+    def guide(self, names: list[str]) -> dict:
+        _, design = _tools()
+        unknown = [n for n in names if n not in self.registry]
+        if unknown:
+            raise Refused(400, f"no such node: {', '.join(unknown)}")
+        head = "" if names else "# Design sheet\n" + design.FORMAT + "\n\n"
+        return {"text": head + "# Nodes and parameters\n" + design.node_guide(list(self.registry.values()), names)}

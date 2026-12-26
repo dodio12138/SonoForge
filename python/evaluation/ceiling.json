@@ -1,0 +1,152 @@
+{
+ "putting_a_cup1": {
+  "segment": "all",
+  "total": 0.5946,
+  "raw_score": 78.8,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 2
+  }
+ },
+ "putting_a_plate1": {
+  "segment": "all",
+  "total": 0.4465,
+  "raw_score": 83.6,
+  "best": {
+   "per_octave": 6,
+   "env_ms": 5.0,
+   "seed": 1
+  }
+ },
+ "pulling_back_a_chair": {
+  "segment": "all",
+  "total": 0.6343,
+  "raw_score": 77.6,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 1
+  }
+ },
+ "putting_a_frying_pan": {
+  "segment": "all",
+  "total": 0.7195,
+  "raw_score": 75.0,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 2.0,
+   "seed": 2
+  }
+ },
+ "putting_a_bottle1": {
+  "segment": "all",
+  "total": 0.7254,
+  "raw_score": 74.8,
+  "best": {
+   "per_octave": 6,
+   "env_ms": 5.0,
+   "seed": 2
+  }
+ },
+ "putting_a_glass1": {
+  "segment": "all",
+  "total": 0.5228,
+  "raw_score": 81.1,
+  "best": {
+   "per_octave": 6,
+   "env_ms": 1.0,
+   "seed": 1
+  }
+ },
+ "striking_a_small_stone": {
+  "segment": "all",
+  "total": 0.3904,
+  "raw_score": 85.5,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 2.0,
+   "seed": 2
+  }
+ },
+ "knocking_an_iron_door1": {
+  "segment": "first",
+  "total": 0.8192,
+  "raw_score": 72.1,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 2
+  }
+ },
+ "putting_metal_bottle": {
+  "segment": "all",
+  "total": 0.6375,
+  "raw_score": 77.5,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 1
+  }
+ },
+ "sewing_machine1": {
+  "segment": "all",
+  "total": 0.5305,
+  "raw_score": 80.9,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 2
+  }
+ },
+ "Budda_small_bell": {
+  "segment": "all",
+  "total": 0.4738,
+  "raw_score": 82.7,
+  "best": {
+   "per_octave": 6,
+   "env_ms": 2.0,
+   "seed": 2
+  }
+ },
+ "sword_attack1": {
+  "segment": "all",
+  "total": 0.4297,
+  "raw_score": 84.2,
+  "best": {
+   "per_octave": 6,
+   "env_ms": 5.0,
+   "seed": 2
+  }
+ },
+ "clock1": {
+  "segment": "all",
+  "total": 0.726,
+  "raw_score": 74.8,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 1
+  }
+ },
+ "knocking_a_wooden_door1": {
+  "segment": "first",
+  "total": 1.2129,
+  "raw_score": 61.6,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 2
+  }
+ },
+ "rubbing_wooden_wall": {
+  "segment": "all",
+  "total": 0.4868,
+  "raw_score": 82.3,
+  "best": {
+   "per_octave": 3,
+   "env_ms": 5.0,
+   "seed": 2
+  }
+ }
+}

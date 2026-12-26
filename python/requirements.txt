@@ -1,0 +1,6 @@
+# Offline tooling only (never used on the audio thread).
+numpy>=1.24
+jsonschema>=4.18
+scipy>=1.11
+matplotlib>=3.7
+scikit-learn>=1.3

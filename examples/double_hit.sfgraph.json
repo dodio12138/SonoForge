@@ -1,0 +1,26 @@
+{
+  "format": "sonoforge.soundgraph",
+  "schema_version": "0.1.0",
+  "engine_min_version": "0.1.0",
+  "project_id": "example-double-hit",
+  "name": "double_hit",
+  "audio": {"sample_rate": 48000, "output_channels": 1, "max_block_frames": 256},
+  "seed": 99,
+  "nodes": [
+    {"id": "impact", "type": "sf.excitation.impact", "node_version": 1, "enabled": true,
+     "parameters": {"contact_ms": 3.0, "energy": 0.8, "brightness": 0.7, "noise_mix": 0.3}},
+    {"id": "wood", "type": "sf.resonator.modal", "node_version": 1, "enabled": true,
+     "parameters": {"fundamental_hz": 310.0, "decay_s": 0.25, "mode_count": 6, "mode_model": "bar",
+                    "high_damping": 0.8, "mode_rolloff": 1.0}},
+    {"id": "out", "type": "sf.io.output", "node_version": 1, "enabled": true, "parameters": {}}
+  ],
+  "connections": [
+    {"from": {"node": "impact", "port": "audio_out"}, "to": {"node": "wood", "port": "excitation_in"}},
+    {"from": {"node": "wood", "port": "audio_out"}, "to": {"node": "out", "port": "audio_in"}}
+  ],
+  "events": [
+    {"frame": 0, "target": {"node": "impact", "port": "trigger"}, "type": "trigger"},
+    {"frame": 9000, "target": {"node": "impact", "port": "trigger"}, "type": "trigger"}
+  ],
+  "metadata": {"description": "Two wooden knocks; shows timed events and tail detection."}
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SonoForge Listening test</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/compare.css">
+  <link rel="stylesheet" href="/listen.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">SonoForge <span class="brand-cn" lang="zh">声铸</span></span>
+      <span class="brand-sub">Listening test</span>
+    </div>
+    <div class="topbar-right">
+      <a href="/compare.html">Compare</a>
+      <a href="/">Studio</a>
+      <button id="lang" class="link"></button>
+      <span id="status" class="status idle">Ready</span>
+    </div>
+  </header>
+
+  <main class="ls-main">
+    <section class="card ls-setup" id="setup">
+      <h1>How real does it sound?</h1>
+      <p class="muted">Wear headphones and find a quiet place.</p>
+      <div class="ls-row">
+        <label>Listener <input id="listener" type="text" maxlength="40" placeholder="name or initials"></label>
+      </div>
+      <div class="ls-modes">
+        <button class="btn primary" id="start-afc">Which is synthetic? (2AFC)</button>
+        <button class="btn" id="start-mushra">Rate the realism (MUSHRA)</button>
+        <button class="btn" id="show-summary">Results</button>
+      </div>
+      <ul class="muted small ls-help">
+        <li><b>2AFC</b>: two sounds, pick the synthetic one.</li>
+        <li><b>MUSHRA</b>: score each sound from 0 to 100 for how real it seems.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="afc" hidden>
+      <div class="ls-progress"><span id="afc-progress"></span><span class="muted small" id="afc-name"></span></div>
+      <div class="ls-pair">
+        <button class="btn ls-play" data-slot="0">Play sound 1</button>
+        <button class="btn ls-play" data-slot="1">Play sound 2</button>
+      </div>
+      <p>Which one is synthetic?</p>
+      <div class="ls-pair">
+        <button class="btn primary" id="afc-pick0">Sound 1 is</button>
+        <button class="btn primary" id="afc-pick1">Sound 2 is</button>
+      </div>
+      <p class="muted small">Keys: 1 / 2 to play, Q / W to answer.</p>
+    </section>
+
+    <section class="card" id="mushra" hidden>
+      <div class="ls-progress"><span id="mu-progress"></span><span class="muted small" id="mu-name"></span></div>
+      <div class="ls-pair"><button class="btn" id="mu-ref">Play the reference</button><button class="btn" id="mu-stop">Stop</button></div>
+      <div id="mu-conds" class="ls-conds"></div>
+      <div class="ls-pair"><button class="btn primary" id="mu-next">Save and go on</button></div>
+    </section>
+
+    <section class="card" id="summary" hidden>
+      <h2>Results</h2>
+      <div id="sum-body"></div>
+      <div class="ls-pair"><button class="btn" id="sum-back">Back</button></div>
+    </section>
+    <p id="ls-error" class="cmp-error" hidden></p>
+  </main>
+  <script src="/zh.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/listen.js"></script>
+</body>
+</html>

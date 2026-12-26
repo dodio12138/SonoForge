@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Stands in for the Claude Code CLI: scripted answers, no network, no cost.
+
+Put this folder first on PATH. Words in the description steer it: 唱 -> cannot,
+没登录 -> not logged in, 花光 -> budget error while checking.
+FAKE_CLAUDE_DELAY: seconds per answer.
+"""
+import json
+import os
+import sys
+import time
+
+text = sys.stdin.read()
+time.sleep(float(os.environ.get("FAKE_CLAUDE_DELAY", "0")))
+
+
+def reply(result, error=False):
+    print(json.dumps({"result": result, "is_error": error, "session_id": "fake", "total_cost_usd": 0.1, "modelUsage": {}}, ensure_ascii=False))
+    sys.exit(0)
+
+
+def sheet(**params):
+    s = {"name": "knock_on_wood", "description": "敲木板", "duration_s": 1.0, "space": {},
+         "sources": [{"id": "hit", "node": "sf.physics.impact", "why": "指节敲木板", "level_db": -6, "at": [0, 0.35],
+                      "params": {"source": "bar", "fundamental_hz": 400, "base_t60": 0.1, "contact_ms": 1.0, **params}}]}
+    return "指节敲两下木板，第二下由我补的。\n```json\n" + json.dumps(s, ensure_ascii=False) + "\n```"
+
+
+if text.startswith("测量结果"):
+    if os.environ.get("FAKE_CLAUDE_BROKE"):
+        reply("maximum budget reached", error=True)
+    reply("DONE")
+if "唱" in text:
+    reply("CANNOT 引擎没有人声")
+if "没登录" in text:
+    reply("Not logged in · Please run /login", error=True)
+if "听者听完说" in text:
+    reply(sheet(contact_ms=0.2))
+reply(sheet())

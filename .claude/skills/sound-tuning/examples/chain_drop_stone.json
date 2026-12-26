@@ -1,0 +1,25 @@
+{
+ "name": "chain_drop_stone",
+ "description": "一条粗铁链从手里松开，哗啦啦落在石板地上堆成一堆，最后几节散落下来",
+ "duration_s": 2.75,
+ "sources": [
+  {"id": "links1", "node": "sf.physics.impact", "why": "粗铁环互碰", "level_db": -5, "params": {"pattern": "crumple", "grains": 16, "grain_ms": 190, "velocity": 2, "velocity_jitter": 0.6, "contact_ms": 0.06, "contact_jitter": 0.6, "hammer_mass": 0.09, "object_mass": 0.25, "source": "bell", "fundamental_hz": 1050, "mode_count": 32, "inharmonicity": 0.9, "polarity_seed": 2, "base_t60": 0.2, "damping_slope": 1.0, "mode_jitter_cents": 100, "position_jitter": 1, "click_db": -22, "noise_db": 0, "noise_jitter_db": 5, "noise2k_db": -26, "noise4k_db": -24, "noise8k_db": -28, "support_db": -13, "support_hz": 190, "support_t60": 0.03, "support_mass": 60}, "at": [[0.0, 1.4], [0.15, 2.0], [0.3, 2.4], [0.45, 2.8], [0.6, 3.1], [0.75, 1.5]]},
+  {"id": "links2", "node": "sf.physics.impact", "why": "中等铁环", "level_db": -7, "params": {"pattern": "crumple", "grains": 26, "grain_ms": 190, "velocity": 2, "velocity_jitter": 0.6, "contact_ms": 0.06, "contact_jitter": 0.6, "hammer_mass": 0.09, "object_mass": 0.25, "source": "bell", "fundamental_hz": 1650, "mode_count": 32, "inharmonicity": 0.9, "polarity_seed": 3, "base_t60": 0.2, "damping_slope": 1.0, "mode_jitter_cents": 100, "position_jitter": 1, "click_db": -22, "noise_db": 0, "noise_jitter_db": 5, "noise2k_db": -26, "noise4k_db": -24, "noise8k_db": -28, "support_db": -13, "support_hz": 190, "support_t60": 0.03, "support_mass": 60}, "at": [[0.04, 1.4], [0.19, 2.0], [0.34, 2.4], [0.49, 2.8], [0.64, 3.1], [0.79, 1.5]]},
+  {"id": "links3", "node": "sf.physics.impact", "why": "细碎的铁环声", "level_db": -12, "params": {"pattern": "crumple", "grains": 22, "grain_ms": 190, "velocity": 2, "velocity_jitter": 0.6, "contact_ms": 0.06, "contact_jitter": 0.6, "hammer_mass": 0.09, "object_mass": 0.25, "source": "bell", "fundamental_hz": 2500, "mode_count": 32, "inharmonicity": 0.9, "polarity_seed": 4, "base_t60": 0.2, "damping_slope": 1.0, "mode_jitter_cents": 100, "position_jitter": 1, "click_db": -22, "noise_db": 0, "noise_jitter_db": 5, "noise2k_db": -26, "noise4k_db": -24, "noise8k_db": -28, "support_db": -13, "support_hz": 190, "support_t60": 0.03, "support_mass": 60}, "at": [[0.08, 1.4], [0.23, 2.0], [0.38, 2.4], [0.53, 2.8], [0.68, 3.1], [0.83, 1.5]]},
+  {"id": "thud", "node": "sf.physics.impact", "why": "整条链子的一点重量", "level_db": -19, "params": {"pattern": "crumple", "grains": 5, "grain_ms": 850, "velocity": 1.5, "velocity_jitter": 0.6, "contact_ms": 2, "contact_alpha": 2, "hammer_mass": 1, "object_mass": 12, "source": "membrane", "fundamental_hz": 120, "mode_count": 16, "inharmonicity": 0.4, "base_t60": 0.05, "damping_slope": 20, "click_db": -80}, "at": [0.03]},
+  {"id": "tail", "node": "sf.physics.impact", "why": "最后散落的几节", "level_db": -12, "params": {"pattern": "crumple", "grains": 10, "grain_ms": 520, "velocity": 1.6, "contact_ms": 0.06, "hammer_mass": 0.09, "object_mass": 0.25, "source": "bell", "fundamental_hz": 1300, "mode_count": 32, "inharmonicity": 0.9, "base_t60": 0.22, "damping_slope": 1, "mode_jitter_cents": 100, "position_jitter": 1, "click_db": -22, "support_db": -13, "support_hz": 190, "support_t60": 0.03}, "at": [0.95]}
+ ],
+ "space": {
+  "distance_m": 1.5,
+  "source_height_m": 0.03,
+  "mic_height_m": 1.6,
+  "floor_reflect": 0.8,
+  "room_size_m": 9,
+  "wall_reflect": 0.7,
+  "t60_low": 0.8,
+  "t60_mid": 0.9,
+  "t60_high": 0.6,
+  "reverb_db": -18
+ },
+ "width": 0.5
+}

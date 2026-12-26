@@ -1,0 +1,27 @@
+{
+ "name": "wood_crate_smash",
+ "description": "一锤砸碎木箱：闷重的一下，木板咔嚓咔嚓断开，碎板子噼里啪啦掉在地上弹几下",
+ "duration_s": 2.75,
+ "sources": [
+  {"id": "body", "node": "sf.physics.impact", "why": "锤子砸在箱体上的闷响", "level_db": -9, "params": {"pattern": "bounce", "velocity": 5, "contact_ms": 1.2, "contact_alpha": 2, "hammer_mass": 2.5, "object_mass": 6, "source": "membrane", "fundamental_hz": 115, "mode_count": 24, "inharmonicity": 0.3, "base_t60": 0.16, "damping_slope": 14, "click_db": -80}, "at": [0.0]},
+  {"id": "crack", "node": "sf.physics.impact", "why": "木纤维一束束断开", "level_db": -1, "params": {"source": "bar", "inharmonicity": 0.6, "position_jitter": 1, "mode_jitter_cents": 80, "contact_jitter": 0.5, "noise_db": 0, "noise_jitter_db": 4, "pattern": "bounce", "velocity": 4, "contact_ms": 0.09, "hammer_mass": 0.08, "object_mass": 0.4, "fundamental_hz": 620, "mode_count": 26, "base_t60": 0.045, "damping_slope": 9, "click_db": -16, "noise_early_db": 8, "noise_early_ms": 7, "noise500_db": -26, "noise1k_db": -16, "noise2k_db": -11, "noise4k_db": -13, "noise8k_db": -20}, "at": [[0.0, 6], [0.008, 3], [0.021, 5], [0.029, 2.5], [0.048, 3.5], [0.078, 6], [0.085, 4], [0.097, 2.5], [0.14, 5], [0.147, 3], [0.186, 2.5], [0.26, 4.5], [0.269, 2.5], [0.35, 2]]},
+  {"id": "splinter", "node": "sf.physics.impact", "why": "细木刺飞散", "level_db": -9, "params": {"source": "bar", "inharmonicity": 0.6, "position_jitter": 1, "mode_jitter_cents": 80, "contact_jitter": 0.5, "noise_db": 0, "noise_jitter_db": 4, "pattern": "crumple", "grains": 120, "grain_ms": 520, "velocity": 3, "velocity_jitter": 0.6, "contact_ms": 0.12, "hammer_mass": 0.012, "object_mass": 0.06, "fundamental_hz": 1100, "mode_count": 20, "base_t60": 0.022, "damping_slope": 8, "click_db": -24, "noise1k_db": -24, "noise2k_db": -16, "noise4k_db": -16, "noise8k_db": -22}, "at": [0.005]},
+  {"id": "plank1", "node": "sf.physics.impact", "why": "最大的板子落地弹跳", "level_db": -7, "params": {"source": "bar", "inharmonicity": 0.6, "position_jitter": 1, "mode_jitter_cents": 80, "contact_jitter": 0.5, "noise_db": 0, "noise_jitter_db": 4, "pattern": "bounce", "bounces": 4, "restitution": 0.5, "irregularity": 0.5, "gap_scale": 0.45, "velocity": 2.4, "contact_ms": 0.22, "hammer_mass": 0.3, "object_mass": 1.5, "fundamental_hz": 240, "mode_count": 22, "base_t60": 0.09, "damping_slope": 6, "click_db": -28, "support_db": -12, "support_hz": 120, "support_t60": 0.05, "cluster": 2, "cluster_ms": 22, "cluster_shape": -0.4, "noise1k_db": -24, "noise2k_db": -24, "noise4k_db": -30}, "at": [0.31]},
+  {"id": "plank2", "node": "sf.physics.impact", "why": "第二块板子", "level_db": -10, "params": {"source": "bar", "inharmonicity": 0.6, "position_jitter": 1, "mode_jitter_cents": 80, "contact_jitter": 0.5, "noise_db": 0, "noise_jitter_db": 4, "pattern": "bounce", "bounces": 4, "restitution": 0.5, "irregularity": 0.5, "gap_scale": 0.45, "velocity": 2.0, "contact_ms": 0.22, "hammer_mass": 0.3, "object_mass": 1.5, "fundamental_hz": 330, "mode_count": 22, "base_t60": 0.09, "damping_slope": 6, "click_db": -28, "support_db": -12, "support_hz": 120, "support_t60": 0.05, "cluster": 2, "cluster_ms": 22, "cluster_shape": -0.4, "noise1k_db": -24, "noise2k_db": -24, "noise4k_db": -30}, "at": [0.47]},
+  {"id": "plank3", "node": "sf.physics.impact", "why": "第三块板子", "level_db": -12, "params": {"source": "bar", "inharmonicity": 0.6, "position_jitter": 1, "mode_jitter_cents": 80, "contact_jitter": 0.5, "noise_db": 0, "noise_jitter_db": 4, "pattern": "bounce", "bounces": 5, "restitution": 0.5, "irregularity": 0.5, "gap_scale": 0.45, "velocity": 1.7, "contact_ms": 0.22, "hammer_mass": 0.3, "object_mass": 1.5, "fundamental_hz": 450, "mode_count": 22, "base_t60": 0.09, "damping_slope": 6, "click_db": -28, "support_db": -12, "support_hz": 120, "support_t60": 0.05, "cluster": 2, "cluster_ms": 22, "cluster_shape": -0.4, "noise1k_db": -24, "noise2k_db": -24, "noise4k_db": -30}, "at": [0.65]},
+  {"id": "plank4", "node": "sf.physics.impact", "why": "最后一块小板子", "level_db": -15, "params": {"source": "bar", "inharmonicity": 0.6, "position_jitter": 1, "mode_jitter_cents": 80, "contact_jitter": 0.5, "noise_db": 0, "noise_jitter_db": 4, "pattern": "bounce", "bounces": 3, "restitution": 0.5, "irregularity": 0.5, "gap_scale": 0.45, "velocity": 1.3, "contact_ms": 0.22, "hammer_mass": 0.3, "object_mass": 1.5, "fundamental_hz": 390, "mode_count": 22, "base_t60": 0.09, "damping_slope": 6, "click_db": -28, "support_db": -12, "support_hz": 120, "support_t60": 0.05, "cluster": 2, "cluster_ms": 22, "cluster_shape": -0.4, "noise1k_db": -24, "noise2k_db": -24, "noise4k_db": -30}, "at": [0.9]}
+ ],
+ "space": {
+  "distance_m": 2,
+  "source_height_m": 0.3,
+  "mic_height_m": 1.6,
+  "floor_reflect": 0.6,
+  "room_size_m": 9,
+  "wall_reflect": 0.6,
+  "t60_low": 0.7,
+  "t60_mid": 0.6,
+  "t60_high": 0.45,
+  "reverb_db": -18
+ },
+ "width": 0.6
+}

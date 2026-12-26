@@ -1,0 +1,19 @@
+/* SonoForge Studio — listening test page. */
+.ls-main { max-width: 760px; margin: 0 auto; padding: 32px var(--s4) 48px; display: flex; flex-direction: column; gap: var(--s5); }
+.ls-main > .card { border: 0; padding: 0; }
+.ls-setup h1 { margin-bottom: var(--s2); }
+.ls-row { margin: var(--s5) 0 var(--s4); }
+.ls-row input { margin-left: var(--s2); width: 200px; }
+.ls-modes, .ls-pair { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0; }
+.ls-help { margin: var(--s5) 0 0; padding: var(--s4) 0 0; border-top: 1px solid var(--border); list-style: none; display: grid; gap: var(--s2); }
+.ls-progress { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
+.ls-play.on { background: var(--surface-3); border-color: var(--text); }
+.ls-conds { display: flex; flex-direction: column; margin: var(--s3) 0; }
+.ls-cond { display: grid; grid-template-columns: 110px 1fr 44px; gap: var(--s4); align-items: center; padding: var(--s2) 0; border-top: 1px solid var(--border); }
+.ls-cond input[type=range] { width: 100%; }
+.ls-cond .v { text-align: right; font-family: var(--mono); }
+.ls-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: var(--s2) 0 var(--s4); }
+.ls-table th, .ls-table td { border-bottom: 1px solid var(--border); padding: 6px 0; text-align: left; }
+.ls-table th { font-weight: 400; color: var(--muted); font-size: 12px; }
+.ls-table td.n { text-align: right; font-family: var(--mono); }
+@media (max-width: 600px) { .ls-cond { grid-template-columns: 90px 1fr 36px; } }

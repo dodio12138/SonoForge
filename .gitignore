@@ -1,0 +1,41 @@
+# Build trees
+/build/
+/build-*/
+/out/
+compile_commands.json
+
+# Rendered audio / scratch
+*.wav
+*.flac
+/variants/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Fitted to third-party recordings or datasets, and raw research notes: local only
+/python/evaluation/baseline/v0.7/
+/python/evaluation/candidates/
+/research_notes/
+
+# Third-party reference recordings (license forbids redistribution; local comparison only)
+reference/**/*.mp3
+reference/**/*.wav
+
+# Local listening-test results (studio /listen.html)
+/listening/
+
+# ESC-50 (CC BY-NC 3.0; local evaluation only, never committed)
+/reference/esc-50/
+
+# Diagnosis plots drawn from ESC-50 recordings (regenerate locally)
+/renders/diagnosis/
+
+# Sounds described in the Studio (local; saved ones go to projects/)
+/described/

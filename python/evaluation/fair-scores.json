@@ -1,0 +1,287 @@
+{
+ "ceramic_cup_set_down": {
+  "fair": 90.6,
+  "misfit": 0.2455,
+  "energy_score": 0.6036,
+  "plain": 68.1,
+  "model_spread": 0.3566,
+  "real_spread": 0.3581,
+  "uncertainty": 4.7,
+  "misfit_parts": {
+   "spectrum": -0.011,
+   "bands": 0.127,
+   "decay": 0.111,
+   "centroid": -0.067,
+   "attack": 0.074,
+   "stereo": 0.011
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "ceramic_plate_set_down": {
+  "fair": 94.2,
+  "misfit": 0.1499,
+  "energy_score": 0.508,
+  "plain": 74.1,
+  "model_spread": 0.2416,
+  "real_spread": 0.3581,
+  "uncertainty": 3.6,
+  "misfit_parts": {
+   "spectrum": 0.035,
+   "bands": 0.113,
+   "decay": -0.021,
+   "centroid": 0.045,
+   "attack": -0.028,
+   "stereo": 0.005
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "chair_drag": {
+  "fair": 87.8,
+  "misfit": 0.324,
+  "energy_score": 0.6821,
+  "plain": 67.1,
+  "model_spread": 0.3149,
+  "real_spread": 0.3581,
+  "uncertainty": 1.0,
+  "misfit_parts": {
+   "spectrum": -0.014,
+   "bands": 0.121,
+   "decay": 0.031,
+   "centroid": 0.065,
+   "attack": 0.124,
+   "stereo": -0.002
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "frying_pan_set_down": {
+  "fair": 91.7,
+  "misfit": 0.2163,
+  "energy_score": 0.5744,
+  "plain": 69.7,
+  "model_spread": 0.3267,
+  "real_spread": 0.3581,
+  "uncertainty": 1.4,
+  "misfit_parts": {
+   "spectrum": 0.066,
+   "bands": 0.098,
+   "decay": 0.004,
+   "centroid": 0.009,
+   "attack": 0.006,
+   "stereo": 0.034
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "glass_bottle_set_down": {
+  "fair": 94.2,
+  "misfit": 0.1485,
+  "energy_score": 0.5066,
+  "plain": 72.9,
+  "model_spread": 0.2829,
+  "real_spread": 0.3581,
+  "uncertainty": 1.5,
+  "misfit_parts": {
+   "spectrum": 0.021,
+   "bands": 0.164,
+   "decay": 0.029,
+   "centroid": -0.058,
+   "attack": -0.003,
+   "stereo": -0.003
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "glass_set_down": {
+  "fair": 100.0,
+  "misfit": -0.0031,
+  "energy_score": 0.355,
+  "plain": 78.4,
+  "model_spread": 0.2533,
+  "real_spread": 0.3581,
+  "uncertainty": 5.4,
+  "misfit_parts": {
+   "spectrum": -0.0,
+   "bands": 0.062,
+   "decay": 0.014,
+   "centroid": -0.078,
+   "attack": 0.003,
+   "stereo": -0.004
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "go_stone": {
+  "fair": 92.3,
+  "misfit": 0.201,
+  "energy_score": 0.5591,
+  "plain": 72.6,
+  "model_spread": 0.2416,
+  "real_spread": 0.3581,
+  "uncertainty": 1.6,
+  "misfit_parts": {
+   "spectrum": 0.02,
+   "bands": 0.179,
+   "decay": -0.007,
+   "centroid": -0.042,
+   "attack": 0.044,
+   "stereo": 0.007
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "iron_door_knock": {
+  "fair": 100.0,
+  "misfit": -0.043,
+  "energy_score": 0.4363,
+  "plain": 74.0,
+  "model_spread": 0.3161,
+  "real_spread": 0.4793,
+  "uncertainty": 2.5,
+  "misfit_parts": {
+   "spectrum": 0.008,
+   "bands": 0.023,
+   "decay": 0.016,
+   "centroid": -0.046,
+   "attack": -0.039,
+   "stereo": -0.004
+  },
+  "renders": 16,
+  "floor": "own"
+ },
+ "metal_bottle_set_down": {
+  "fair": 90.0,
+  "misfit": 0.2625,
+  "energy_score": 0.6207,
+  "plain": 69.9,
+  "model_spread": 0.2763,
+  "real_spread": 0.3581,
+  "uncertainty": 2.2,
+  "misfit_parts": {
+   "spectrum": 0.034,
+   "bands": 0.109,
+   "decay": -0.0,
+   "centroid": 0.068,
+   "attack": 0.048,
+   "stereo": 0.004
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "sewing_machine": {
+  "fair": 88.0,
+  "misfit": 0.3183,
+  "energy_score": 0.6764,
+  "plain": 67.7,
+  "model_spread": 0.298,
+  "real_spread": 0.3581,
+  "uncertainty": 0.8,
+  "misfit_parts": {
+   "spectrum": 0.041,
+   "bands": 0.129,
+   "decay": -0.02,
+   "centroid": 0.092,
+   "attack": 0.066,
+   "stereo": 0.01
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "small_temple_bell": {
+  "fair": 100.0,
+  "misfit": -0.1376,
+  "energy_score": 0.2205,
+  "plain": 83.7,
+  "model_spread": 0.2255,
+  "real_spread": 0.3581,
+  "uncertainty": 3.1,
+  "misfit_parts": {
+   "spectrum": -0.006,
+   "bands": -0.029,
+   "decay": -0.021,
+   "centroid": -0.067,
+   "attack": -0.03,
+   "stereo": 0.014
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "sword_clash": {
+  "fair": 91.2,
+  "misfit": 0.2291,
+  "energy_score": 0.5872,
+  "plain": 71.9,
+  "model_spread": 0.2375,
+  "real_spread": 0.3581,
+  "uncertainty": 2.0,
+  "misfit_parts": {
+   "spectrum": 0.127,
+   "bands": 0.114,
+   "decay": -0.0,
+   "centroid": -0.085,
+   "attack": 0.076,
+   "stereo": -0.003
+  },
+  "renders": 16,
+  "floor": "typical"
+ },
+ "wall_clock": {
+  "fair": 88.8,
+  "misfit": 0.2982,
+  "energy_score": 0.6212,
+  "plain": 69.3,
+  "model_spread": 0.2964,
+  "real_spread": 0.323,
+  "uncertainty": 2.9,
+  "misfit_parts": {
+   "spectrum": 0.075,
+   "bands": 0.032,
+   "decay": 0.054,
+   "centroid": 0.062,
+   "attack": 0.072,
+   "stereo": 0.003
+  },
+  "renders": 16,
+  "floor": "own"
+ },
+ "wooden_door_knock": {
+  "fair": 91.9,
+  "misfit": 0.2124,
+  "energy_score": 0.5612,
+  "plain": 71.8,
+  "model_spread": 0.267,
+  "real_spread": 0.3488,
+  "uncertainty": 4.5,
+  "misfit_parts": {
+   "spectrum": 0.017,
+   "bands": 0.064,
+   "decay": 0.031,
+   "centroid": 0.019,
+   "attack": 0.069,
+   "stereo": 0.012
+  },
+  "renders": 16,
+  "floor": "own"
+ },
+ "wooden_wall_rub": {
+  "fair": 91.2,
+  "misfit": 0.2306,
+  "energy_score": 0.5888,
+  "plain": 71.6,
+  "model_spread": 0.2473,
+  "real_spread": 0.3581,
+  "uncertainty": 0.9,
+  "misfit_parts": {
+   "spectrum": -0.031,
+   "bands": 0.214,
+   "decay": -0.003,
+   "centroid": -0.019,
+   "attack": 0.077,
+   "stereo": -0.007
+  },
+  "renders": 16,
+  "floor": "typical"
+ }
+}

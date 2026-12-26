@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SonoForge Compare</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/compare.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">SonoForge <span class="brand-cn" lang="zh">声铸</span></span>
+      <span class="brand-sub">Compare</span>
+    </div>
+    <div class="topbar-right">
+      <a href="/listen.html">Listening test</a>
+      <a href="/">Studio</a>
+      <button id="lang" class="link"></button>
+      <span id="status" class="status idle">Ready</span>
+    </div>
+  </header>
+
+  <div class="cmp-layout">
+    <aside class="cmp-list" aria-label="Recordings">
+      <div class="cmp-list-head">
+        <span>Recording and synthesis</span>
+        <span id="cmp-mean" class="muted small"></span>
+      </div>
+      <div id="cmp-items"></div>
+      <p class="muted small cmp-note">Recordings by Taira Komori, kept on this computer</p>
+    </aside>
+
+    <main class="cmp-main">
+      <section class="cmp-head">
+        <div>
+          <h1 id="cmp-title">Choose a sound on the left</h1>
+          <p id="cmp-desc" class="muted"></p>
+        </div>
+        <div class="cmp-score">
+          <div id="cmp-score" class="cmp-score-num">—</div>
+          <div class="muted small" title="For scale: another recording of the same kind scores 27–45, the same object struck again 36–68, an unrelated sound 23">Similarity</div>
+          <div class="cmp-norm"><span id="cmp-norm">—</span> <span class="muted small" title="With random differences taken out; 100 means it cannot be told from another take">Fair score</span></div>
+        </div>
+      </section>
+
+      <section class="card cmp-player">
+        <div class="cmp-transport">
+          <button id="btn-play" class="btn primary" disabled>Play</button>
+          <div class="cmp-ab" title="A / B or Tab switches without a break" role="group" aria-label="What you are hearing">
+            <button id="btn-a" class="btn ab active" disabled>A Recording</button>
+            <button id="btn-b" class="btn ab" disabled>B Synthesis</button>
+          </div>
+          <label class="cmp-check"><input id="chk-loop" type="checkbox" checked> Loop</label>
+          <label class="cmp-check"><input id="chk-seq" type="checkbox"> A, then B</label>
+        </div>
+        <canvas id="cv-wave" class="cmp-canvas" height="150"></canvas>
+      </section>
+
+      <section class="cmp-grid">
+        <div class="card">
+          <div class="cmp-card-title">Where they differ</div>
+          <div id="cmp-parts" class="cmp-parts"></div>
+        </div>
+        <div class="card">
+          <div class="cmp-card-title">Loudness <span class="muted small">dB below each one's peak</span></div>
+          <canvas id="cv-env" class="cmp-canvas" height="190"></canvas>
+        </div>
+        <div class="card">
+          <div class="cmp-card-title">Average spectrum <span class="muted small">third octaves</span></div>
+          <canvas id="cv-spec" class="cmp-canvas" height="190"></canvas>
+        </div>
+        <div class="card">
+          <div class="cmp-card-title">Brightness (centroid) <span class="muted small">over time</span></div>
+          <canvas id="cv-cent" class="cmp-canvas" height="190"></canvas>
+        </div>
+        <div class="card">
+          <div class="cmp-card-title">First 30 ms <span class="muted small">1 ms envelope</span></div>
+          <canvas id="cv-attack" class="cmp-canvas" height="190"></canvas>
+        </div>
+        <div class="card">
+          <div class="cmp-card-title">Stereo width <span class="muted small">side/mid, dB</span></div>
+          <canvas id="cv-stereo" class="cmp-canvas" height="190"></canvas>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cmp-card-title">Spectrogram <span class="muted small">recording above, synthesis below</span></div>
+        <canvas id="cv-sgram" class="cmp-canvas" height="300"></canvas>
+      </section>
+
+      <p id="cmp-error" class="cmp-error" hidden></p>
+    </main>
+  </div>
+
+  <script src="/zh.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/compare.js"></script>
+</body>
+</html>

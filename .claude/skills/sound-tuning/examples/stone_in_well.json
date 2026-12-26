@@ -1,0 +1,26 @@
+{
+ "name": "stone_in_well",
+ "description": "往十几米的深井里丢一颗石头，中途磕了一下井壁，过一会儿传上来咚的落水声，井里嗡嗡地回响",
+ "duration_s": 4.65,
+ "sources": [
+  {"id": "wall", "node": "sf.physics.impact", "why": "石头磕到井壁", "level_db": -16, "params": {"pattern": "bounce", "bounces": 1, "restitution": 0.4, "gap_scale": 1.2, "velocity": 2, "contact_ms": 0.12, "hammer_mass": 0.2, "object_mass": 3, "source": "bar", "fundamental_hz": 1100, "mode_count": 10, "inharmonicity": 0.5, "base_t60": 0.03, "damping_slope": 2, "click_db": -14}, "at": [0.0]},
+  {"id": "plunge", "node": "sf.physics.liquid", "why": "入水，大小气泡", "level_db": -6, "params": {"pattern": "splash", "splash_count": 320, "splash_ms": 420, "radius_min_mm": 0.7, "radius_max_mm": 11, "size_slope": 1.7, "impact_db": 4, "bubble_probability": 1}, "at": [0.8]},
+  {"id": "spray", "node": "sf.source.texture", "why": "水花", "level_db": -7, "params": {"mod_rate_hz": 25, "mod_depth_db": 4, "coherence": 0.6, "grain_density": 700, "grain_ms": 4, "grain_db": 12, "band500_db": -14, "band1k_db": -7, "band2k_db": -6, "band4k_db": -10, "band8k_db": -18}, "fade": [[0, -90], [0.798, -90], [0.805, 0], [0.95, -8], [1.25, -22], [1.65, -45], [1.75, -90]]},
+  {"id": "fallback", "node": "sf.physics.liquid", "why": "溅起的水珠落回水面", "level_db": -15, "params": {"pattern": "splash", "splash_count": 38, "splash_ms": 1100, "radius_min_mm": 1.2, "radius_max_mm": 5, "size_slope": 1.2, "impact_db": -4}, "at": [1.1]},
+  {"id": "column", "node": "sf.physics.impact", "why": "井筒里的低沉回响", "level_db": -17, "params": {"pattern": "bounce", "velocity": 2, "contact_ms": 6, "contact_alpha": 2, "hammer_mass": 0.2, "object_mass": 3, "source": "harmonic", "fundamental_hz": 74, "mode_count": 6, "base_t60": 0.9, "damping_slope": 6, "click_db": -80}, "at": [0.8]}
+ ],
+ "space": {
+  "distance_m": 5,
+  "source_height_m": 0.05,
+  "mic_height_m": 3,
+  "floor_reflect": 0.5,
+  "room_size_m": 8,
+  "wall_reflect": 0.92,
+  "t60_low": 1.9,
+  "t60_mid": 1.8,
+  "t60_high": 1.2,
+  "reverb_db": -13,
+  "early_db": 0
+ },
+ "width": 0.5
+}

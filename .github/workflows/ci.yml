@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python test deps
+        run: python -m pip install -r python/requirements.txt
+
+      - name: Configure
+        shell: bash
+        run: |
+          # -Werror is only enforced on macOS (the toolchain the code is verified with);
+          # GCC / MSVC warnings are reported but do not fail the build yet.
+          WERROR=OFF
+          if [ "$RUNNER_OS" = "macOS" ]; then WERROR=ON; fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSONOFORGE_WARNINGS_AS_ERRORS=$WERROR
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install jsonschema
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake --preset debug
+      - run: cmake --build --preset debug
+      - run: ctest --preset debug
+
+  thread-sanitizer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=thread -O1"
+      - run: cmake --build build --target test_realtime
+      - run: TSAN_OPTIONS=halt_on_error=1 ./build/tests/test_realtime
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$HOME/.local/opt/emsdk"
+      - run: cd "$HOME/.local/opt/emsdk" && ./emsdk install 7.0.5 && ./emsdk activate 7.0.5
+      - run: cmake --preset release -DSONOFORGE_BUILD_TESTS=OFF && cmake --build --preset release
+      - run: python3 tools/web/build.py
+      - run: node tools/web/check.mjs
+
+  faust:
+    runs-on: ubuntu-24.04
+    continue-on-error: true   # experimental back-end
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build faust
+      - run: cmake --preset faust
+      - run: cmake --build --preset faust
+      - run: ctest --preset faust
