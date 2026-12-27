@@ -67,7 +67,7 @@ def main() -> None:
     write("presets.json", presets)
     write("nodes.json", json.loads(subprocess.run([str(native), "nodes", "--json"], capture_output=True, text=True, encoding="utf-8", check=True).stdout))
     nodes = design.registry(native)
-    write("guide.json", {"all": f"# Design sheet\n{design.FORMAT}\n\n# Nodes and parameters\n{design.node_guide(nodes, [])}",
+    write("guide.json", {"all": design.guide(nodes),
                          "nodes": {n["type"]: design.node_guide([n], [n["type"]]) for n in nodes}})
     write("version.json", {"version": subprocess.run([str(native), "version"], capture_output=True, text=True, check=True).stdout.strip()})
     (SITE / ".nojekyll").touch()

@@ -1,7 +1,7 @@
 // The browser's design.js against python/semantic/design.py: the example sheets
 // must give the same graph and the same measurements.   node tools/web/check_design.mjs
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -39,18 +39,21 @@ function near(a, b, where, out) {
 }
 const numbers = (line) => (line.match(/-?\d+(\.\d+)?/g) ?? []).map(Number), words = (line) => line.replace(/[-+]?\d+(\.\d+)?/g, "#");
 
-const dir = join(root, ".claude/skills/sound-tuning/examples"), tmp = mkdtempSync(join(tmpdir(), "sonoforge-design-"));
+const tmp = mkdtempSync(join(tmpdir(), "sonoforge-design-")), dir = join(root, ".claude/skills/sound-tuning/examples");
+const guide = JSON.parse(readFileSync(join(root, "build/site/guide.json"), "utf8")).all.split("# Example\n")[1].split("\n")[0];
+writeFileSync(join(tmp, "guide-example.json"), guide);
+const sheets = [join(tmp, "guide-example.json"), ...readdirSync(dir).filter((x) => x.endsWith(".json")).map((x) => join(dir, x))];
 let bad = 0;
-for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
-  const out = join(tmp, "g.json"), notes = execFileSync(process.env.PYTHON || "python3", [join(root, "python/semantic/design.py"), "build", join(dir, f), "-o", out], { encoding: "utf8" }).trim().split("\n");
-  const ours = await Design.build(JSON.parse(readFileSync(join(dir, f), "utf8")), nodes, engine), wrong = [];
+for (const path of sheets) {
+  const out = join(tmp, "g.json"), notes = execFileSync(process.env.PYTHON || "python3", [join(root, "python/semantic/design.py"), "build", path, "-o", out], { encoding: "utf8" }).trim().split("\n");
+  const ours = await Design.build(JSON.parse(readFileSync(path, "utf8")), nodes, engine), wrong = [];
   near(JSON.parse(JSON.stringify(ours.doc)), JSON.parse(readFileSync(out, "utf8")), "doc", wrong);
   if (ours.notes.length !== notes.length) wrong.push(`${ours.notes.length} / ${notes.length} notes`);
   notes.forEach((line, i) => {
     const mine = ours.notes[i] ?? "", a = numbers(mine), b = numbers(line);
     if (words(mine) !== words(line) || a.some((v, k) => Math.abs(v - b[k]) > 1)) wrong.push(`\n  js     ${mine}\n  python ${line}`);
   });
-  console.log(`${f}: ${wrong.length ? wrong.join("\n") : "same graph, same measurements"}`);
+  console.log(`${path.split("/").pop()}: ${wrong.length ? wrong.join("\n") : "same graph, same measurements"}`);
   bad += wrong.length;
 }
 for (const [sheet, message] of [[{ name: "X" }, "name: use snake_case"], [{ name: "a", duration_s: 1, sources: [{ id: "hit", node: "sf.physics.impact", level_db: -6, params: { wobble: 1 } }] }, "source 'hit': sf.physics.impact has no parameter 'wobble'"]]) {

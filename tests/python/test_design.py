@@ -91,6 +91,11 @@ class Design(unittest.TestCase):
         self.assertNotIn("mode1_hz", g)
         json.dumps(g)
 
+    def test_the_example_in_the_guide_is_a_good_one(self):
+        _, _, notes = design.build(design.EXAMPLE, BINARY)
+        self.assertFalse([n for n in notes if n.startswith(("PROBLEM", "NOTE"))], notes)
+        self.assertIn(json.dumps(design.EXAMPLE), design.guide(list(NODES.values())))
+
     def test_skill_examples_build(self):
         files = sorted((ROOT / ".claude/skills/sound-tuning/examples").glob("*.json"))
         self.assertTrue(files)

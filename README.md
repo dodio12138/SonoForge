@@ -60,7 +60,7 @@ Your own agent, such as Claude Code, Codex or anything else that speaks MCP, con
 1. Send this to your agent once. It downloads one small file and registers it; Python 3 is all it needs.
 
    ```text
-   Add an MCP server named "sonoforge" for all my projects. Download https://dodio12138.github.io/sonoforge/mcp.py to ~/.sonoforge-mcp.py and register it as a stdio server that runs: python3 followed by the full path of that file. Then tell me to start a new conversation.
+   Add an MCP server named "sonoforge" for all my projects. Download https://dodio12138.github.io/sonoforge/mcp.py to ~/.sonoforge-mcp.py and register it as a stdio server that runs: python3 followed by the full path of that file. Then tell me to start a new conversation, open the SonoForge page and press Connect.
    ```
 
    If you would rather do it yourself, **Connect an AI** in the Studio has ready-made terminal commands.

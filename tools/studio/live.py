@@ -7,8 +7,10 @@ up, plays them and keeps them undoable. Nothing here starts a model.
 from __future__ import annotations
 
 import base64
+import difflib
 import json
 import math
+import re
 import tempfile
 import threading
 import time
@@ -31,6 +33,18 @@ def _tools():
     return describe, design
 
 
+def suggest(wrong: str, known, what: str) -> str:
+    """An error that says what to write instead."""
+    near = difflib.get_close_matches(wrong, known, 4, 0.5) or [k for k in known if len(wrong) > 2 and wrong in k][:4]
+    return f"{what}; did you mean {', '.join(near)}" if near else what
+
+
+def name_nodes(message: str, doc: dict) -> str:
+    """The engine counts nodes; people know them by id."""
+    ids = [n["id"] for n in doc["nodes"]]
+    return re.sub(r"nodes\[(\d+)\]\.parameters\.", lambda m: ids[int(m[1])] + "." if int(m[1]) < len(ids) else m[0], message)
+
+
 def _is_number(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
@@ -43,6 +57,11 @@ def _split(sound: object) -> tuple[str, int]:
     return parts[1], int(parts[2])
 
 
+def _sound_of(doc: dict) -> dict:
+    """The document without where its nodes are drawn."""
+    return {**{k: v for k, v in doc.items() if k != "ui"}, "nodes": [{k: v for k, v in n.items() if k != "ui"} for n in doc.get("nodes", [])]}
+
+
 class Live:
     def __init__(self, binary: Path, registry: list[dict], projects, load):
         self.binary, self.projects, self.load = binary, projects, load
@@ -50,6 +69,7 @@ class Live:
         self.cond = threading.Condition()
         self.work = threading.Lock()       # one AI request at a time; the page never waits for it
         self.now: dict | None = None       # {id, doc}
+        self.drafts: dict[str, dict] = {}  # what the page last had of each sound, unsaved changes included
         self.rev = 0                       # counts every change
         self.ai: dict = {"rev": 0}         # the AI's last change
         self.measured: tuple[str, list[str], bytes] | None = None
@@ -67,6 +87,7 @@ class Live:
                 return {"ok": False, "stale": True}       # the AI's change is on its way to this page
             self.rev += 1
             self.now = {"id": data["id"], "doc": doc}
+            self.drafts[data["id"]] = doc
             return {"ok": True}
 
     def wait(self, seen: int, seconds: float = 20) -> dict:
@@ -80,6 +101,7 @@ class Live:
                 raise Refused(409, "the user changed the sound meanwhile; look again, then repeat the change")
             self.rev += 1
             self.now = {"id": sound, "doc": doc}
+            self.drafts[sound] = doc
             self.ai = {"rev": self.rev, "why": why, "changes": changes}
             self.cond.notify_all()
 
@@ -91,7 +113,7 @@ class Live:
         _, design = _tools()
         bad = [d for d in validate(doc, self.binary) if d.get("severity") == "error"]
         if bad:
-            raise Refused(422, "the engine refuses this: " + "; ".join(f"{d.get('field_path') or d.get('node_id') or ''} {d['message']}" for d in bad[:6]))
+            raise Refused(422, name_nodes("the engine refuses this: " + "; ".join(f"{d.get('field_path') or d.get('node_id') or ''} {d['message']}" for d in bad[:6]), doc))
         try:
             y = design.render(doc, self.binary)
         except design.SheetError as e:
@@ -117,10 +139,27 @@ class Live:
                               for s in described.sounds() for v in s["versions"]],
                 "projects": [{"id": p["id"], "description": p["description"]} for p in self.projects().values()]}
 
-    def look(self) -> dict:
+    def _original(self, sound: object) -> dict:
+        known = self.projects()
+        if isinstance(sound, str) and sound in known:
+            return self.load(ROOT / known[sound]["id"]) or {}
+        try:
+            return described.document(*_split(sound))
+        except Refused as e:
+            raise Refused(e.status, suggest(str(sound), known, f"no such sound: {sound}") + ". `sounds` lists them all") from None
+
+    def look(self, other: str | None = None) -> dict:
+        """The open sound, or another one without opening it."""
         with self.work:
-            _, sound, doc = self._current()
+            if other:
+                sound, doc = other, json.loads(json.dumps(self.drafts.get(other) or self._original(other)))
+            else:
+                _, sound, doc = self._current()
             notes, png = self._measure(doc)
+        try:
+            unsaved = _sound_of(doc) != _sound_of(self._original(sound))
+        except Refused:
+            unsaved = True
         nodes = {}
         for n in doc["nodes"]:
             nodes[n["id"]] = {"type": n["type"], "parameters": n.get("parameters", {})}
@@ -128,10 +167,10 @@ class Live:
                 nodes[n["id"]]["enabled"] = False
             if at := self._times(doc, n["id"]):
                 nodes[n["id"]]["at_s"] = at
-        out = {"id": sound, "name": doc.get("name"), "description": (doc.get("metadata") or {}).get("description", ""), "nodes": nodes,
+        out = {"id": sound, "open": not other, "unsaved_changes": unsaved, "name": doc.get("name"), "description": (doc.get("metadata") or {}).get("description", ""), "nodes": nodes,
                "connections": [f"{c['from']['node']}.{c['from']['port']} -> {c['to']['node']}.{c['to']['port']}" for c in doc.get("connections", [])],
                "macros": {k: m.get("value") if isinstance(m, dict) else m for k, m in (doc.get("macros") or {}).items()},
-               "driven": self._driven(doc), "seed": doc.get("seed"), "measured": notes}
+               "driven": self._driven(doc), "curves": self._curves(doc), "seed": doc.get("seed"), "measured": notes}
         if sound.startswith("described:"):
             base = described.version(*_split(sound))
             rating = read(Path(f"{base}.rating.json"))
@@ -152,6 +191,13 @@ class Live:
         out = {name(b): "macro." + str(b.get("source", "")).removeprefix("macros.") for b in doc.get("bindings") or []}
         return {**out, **{name(a): "a curve over time" for a in doc.get("automation") or []}}
 
+    @staticmethod
+    def _curves(doc: dict) -> dict[str, dict]:
+        sr = doc["audio"]["sample_rate"]
+        return {f"{a['target']['node']}.{a['target']['parameter']}": {"between_points": a.get("interpolation", "linear"),
+                                                                     "points": [[round(p["frame"] / sr, 4), p["value"]] for p in a["points"]]}
+                for a in doc.get("automation") or []}
+
     def _apply(self, doc: dict, changes: dict) -> list[str]:
         nodes, driven, lines = {n["id"]: n for n in doc["nodes"]}, self._driven(doc), []
         for key, value in changes.items():
@@ -169,7 +215,7 @@ class Live:
                 else:
                     old, doc["macros"][param] = macro, value
             elif owner not in nodes:
-                raise Refused(400, f"no node '{owner}'; there are: {', '.join(nodes)}")
+                raise Refused(400, f"no node '{owner}'; there are: {', '.join(nodes)}, and macro.<name>, seed")
             elif param == "enabled":
                 if not isinstance(value, bool):
                     raise Refused(400, f"{key} must be true or false")
@@ -185,9 +231,21 @@ class Live:
             else:
                 known = {p["id"]: p for p in self.registry.get(nodes[owner]["type"], {}).get("parameters", [])}
                 if param not in known:
-                    raise Refused(400, f"{nodes[owner]['type']} has no parameter '{param}'; it has: {', '.join(known)}")
+                    raise Refused(400, suggest(param, known, f"{owner} ({nodes[owner]['type']}) has no parameter '{param}'") + ". `guide` with this node type lists them all")
+                if key in driven and driven[key].startswith("macro."):
+                    raise Refused(400, f"{key} is set by {driven[key]}, change that instead")
                 if key in driven:
-                    raise Refused(400, f"{key} is set by {driven[key]}" + (", change that instead" if driven[key].startswith("macro.") else ""))
+                    if not isinstance(value, list) or not value or not all(isinstance(p, list) and len(p) == 2 and all(map(_is_number, p)) and p[0] >= 0 for p in value):
+                        raise Refused(400, f"{key} follows a curve (a trigger time with a velocity makes one too). Give the whole curve: [[seconds, value], ...]; `look` shows it under curves")
+                    track = next(a for a in doc["automation"] if f"{a['target']['node']}.{a['target']['parameter']}" == key)
+                    old, frames = self._curves(doc)[key]["points"], []
+                    for t, v in sorted(value):
+                        frame = round(t * doc["audio"]["sample_rate"])
+                        frames.append({"frame": max(frame, frames[-1]["frame"] + 1) if frames else frame, "value": v})
+                    track["points"] = frames
+                    if old != value:
+                        lines.append(f"{key} {json.dumps(old)} → {json.dumps(value)}")
+                    continue
                 if not (_is_number(value) or isinstance(value, (str, bool))):
                     raise Refused(400, f"{key}: bad value")
                 params = nodes[owner].setdefault("parameters", {})
@@ -211,11 +269,8 @@ class Live:
         return {"changed": lines, "before": before, "after": after, "picture_png": base64.b64encode(png).decode("ascii")}
 
     def open(self, data: dict) -> dict:
-        sound, known = data.get("id"), self.projects()
-        if isinstance(sound, str) and sound in known:
-            doc = self.load(ROOT / known[sound]["id"]) or {}
-        else:
-            doc = described.document(*_split(sound))
+        sound = data.get("id")
+        doc = self.drafts.get(sound) or self._original(sound)
         self._publish(sound, doc, "", [])
         return self.look()
 
@@ -248,6 +303,6 @@ class Live:
         _, design = _tools()
         unknown = [n for n in names if n not in self.registry]
         if unknown:
-            raise Refused(400, f"no such node: {', '.join(unknown)}")
-        head = "" if names else "# Design sheet\n" + design.FORMAT + "\n\n"
-        return {"text": head + "# Nodes and parameters\n" + design.node_guide(list(self.registry.values()), names)}
+            raise Refused(400, "; ".join(suggest(n, self.registry, f"no such node: {n}") for n in unknown))
+        nodes = list(self.registry.values())
+        return {"text": design.node_guide(nodes, names) if names else design.guide(nodes)}

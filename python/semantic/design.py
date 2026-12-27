@@ -40,7 +40,7 @@ FORMAT = """Design sheet (JSON):
   "sources": [                            // 1 .. 12
     {
       "id": "hit",                        // lower case letters and digits
-      "node": "sf.physics.impact",        // any source node of `design.py nodes`
+      "node": "sf.physics.impact",        // a source node, see the list of nodes
       "why": "what this source is in the event",
       "level_db": -6,                     // peak of this source ON ITS OWN, dBFS. -6 = the loudest thing,
                                           // -20 = clearly behind, -35 = barely there. Never set gain_db.
@@ -56,6 +56,18 @@ FORMAT = """Design sheet (JSON):
   "width": 0.4                                     // stereo width 0 .. 1
 }
 The first sound starts at 0 (silence in front would be latency in a game)."""
+EXAMPLE = {
+    "name": "book_on_desk", "description": "A heavy book dropped on a wooden desk; a pen beside it rattles", "duration_s": 1.0,
+    "sources": [
+        {"id": "thud", "node": "sf.physics.impact", "why": "the flat book lands: long, soft contact, the desk answers low", "level_db": -6, "at": [0],
+         "params": {"velocity": 2, "contact_ms": 4, "hammer_mass": 1, "object_mass": 6, "source": "membrane", "fundamental_hz": 150, "base_t60": 0.08,
+                    "support_db": 0, "support_hz": 95, "support_t60": 0.12}},
+        {"id": "slap", "node": "sf.source.texture", "why": "air pressed out from under the cover", "level_db": -22,
+         "params": {"band1k_db": -8, "band2k_db": -4, "band4k_db": -8}, "fade": [[0, 0], [0.05, -20], [0.12, -60]]},
+        {"id": "pen", "node": "sf.physics.impact", "why": "the pen hops, faster and faster", "level_db": -16, "at": [[0.06, 1.2]],
+         "params": {"pattern": "bounce", "bounces": 5, "restitution": 0.75, "contact_ms": 0.15, "hammer_mass": 0.01, "object_mass": 3, "source": "bar",
+                    "fundamental_hz": 1900, "base_t60": 0.05}}],
+    "space": {"distance_m": 1, "room_size_m": 4, "reverb_db": -20}, "width": 0.3}
 
 
 class SheetError(ValueError):
@@ -308,6 +320,9 @@ def report(sheet: dict, y: np.ndarray, alone: dict[str, np.ndarray]) -> list[str
         return 10 * math.log10(q[(f >= a) & (f < b)].sum() / q.sum() + 1e-9)
     out.append("what the ear gets (A-weighted, dB of the whole): " + ", ".join(
         f"{n} {share(a, b):+.0f}" for n, a, b in (("<250 Hz", 0, 250), ("250-1k", 250, 1000), ("1-2.5k", 1000, 2500), ("2.5-6k", 2500, 6000), (">6k", 6000, 24000))))
+    low = [p[(f >= a) & (f < b)].sum() for a, b in ((0, 60), (60, 120), (120, 250), (250, 24000))]
+    out.append("weight, unweighted energy (dB of the whole): " + ", ".join(
+        f"{n} {10 * math.log10(v / p.sum() + 1e-9):+.0f}" for n, v in zip(("<60 Hz", "60-120", "120-250", ">250"), low)))
     fl = noisiness(m)
     out.append(f"treble noisiness {fl:.2f}" + (" (below 0.10: the treble is a few steady lines; 22 rated versions: 'too shrill' ones had a median of 0.05, "
                "liked ones 0.16. Fine for things that really whistle, creak or ring)" if fl < 0.10 else ""))
@@ -352,15 +367,28 @@ def picture(y: np.ndarray, path: str) -> None:
 HIDE = re.compile(r"^(mode\d+_|band\d+_db$|noise\w+_early_db$|gain_db$|timing_jitter|speed_scale|pressure_scale|mains_)")
 
 
+KEEP = ("sf.physics.", "sf.source.", "sf.effect.space", "sf.filter.svf", "sf.resonator.modal", "sf.utility.drift")
+
+
+def _kind(n: dict) -> str:
+    kinds = [p["kind"] for p in n["ports"] if p["direction"] == "input"]
+    return "triggered" if "event" in kinds else "filter" if "audio" in kinds else "continuous"
+
+
+def guide(nodes: list[dict]) -> str:
+    """For an agent that can ask for more: the sheet, an example, and one line per node."""
+    lines = [f"{n['type']}  [{_kind(n)}]  {n.get('description', '')}" for n in nodes if n["type"].startswith(KEEP)]
+    return (f"# Design sheet\n{FORMAT}\n\n# Example\n{json.dumps(EXAMPLE, ensure_ascii=False)}\n\n# Nodes\n"
+            "Ask for the parameters of the ones you need: guide with nodes, e.g. [\"sf.physics.impact\", \"sf.effect.space\"].\n\n" + "\n".join(lines))
+
+
 def node_guide(nodes: list[dict], names: list[str]) -> str:
     """The registry, reduced to what a design needs."""
-    keep = ("sf.physics.", "sf.source.", "sf.effect.space", "sf.filter.svf", "sf.resonator.modal", "sf.utility.drift")
     out = []
     for n in nodes:
-        if not (n["type"] in names if names else n["type"].startswith(keep)):
+        if not (n["type"] in names if names else n["type"].startswith(KEEP)):
             continue
-        kinds = [p["kind"] for p in n["ports"] if p["direction"] == "input"]
-        out.append(f"\n{n['type']}  [{'triggered' if 'event' in kinds else 'filter' if 'audio' in kinds else 'continuous'}]  {n.get('description', '')}")
+        out.append(f"\n{n['type']}  [{_kind(n)}]  {n.get('description', '')}")
         for p in n["parameters"]:
             if HIDE.match(p["id"]) and not (n["type"] == "sf.source.texture" and p["id"].startswith("band")):
                 continue

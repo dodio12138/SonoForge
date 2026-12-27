@@ -596,7 +596,7 @@ class Handler(BaseHTTPRequestHandler):
                 seen = urllib.parse.parse_qs(query).get("seen", [""])[0]
                 self.send_json(self.live.wait(int(seen)) if seen.isdecimal() else self.live.snapshot())
             elif path == "/api/live/look":
-                self.send_json(self.live.look())
+                self.send_json(self.live.look(urllib.parse.parse_qs(query).get("id", [None])[0]))
             elif path == "/api/live/sounds":
                 self.send_json(self.live.sounds())
             elif path == "/api/live/guide":

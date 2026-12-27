@@ -60,7 +60,7 @@ python3 tools/studio/server.py
 1. 把这段话发给你的 agent，只需要一次。它会下载一个小文件并登记好，电脑上有 Python 3 就行。
 
    ```text
-   Add an MCP server named "sonoforge" for all my projects. Download https://dodio12138.github.io/sonoforge/mcp.py to ~/.sonoforge-mcp.py and register it as a stdio server that runs: python3 followed by the full path of that file. Then tell me to start a new conversation.
+   Add an MCP server named "sonoforge" for all my projects. Download https://dodio12138.github.io/sonoforge/mcp.py to ~/.sonoforge-mcp.py and register it as a stdio server that runs: python3 followed by the full path of that file. Then tell me to start a new conversation, open the SonoForge page and press Connect.
    ```
 
    想自己动手，Studio 右上角“接入 AI”里有现成的终端命令。

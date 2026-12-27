@@ -59,9 +59,25 @@ def check(c, base):
     for bad in ({"ghost.x": 1}, {"impact.x": 1}, {"impact.contact_ms": 1e9}, {"impact.contact_ms": None}, {}, {"seed": -1}):
         assert str(c.tool("change", changes=bad, why="x")).startswith("ERROR"), bad
     assert "no such sound" in c.tool("open", id="../../etc/passwd")
+    # errors say what to write instead
+    assert "did you mean contact_ms" in c.tool("change", changes={"impact.contct_ms": 1}, why="x")
+    assert "impact.contact_ms" in c.tool("change", changes={"impact.contact_ms": 1e9}, why="x")
+    assert "did you mean sf.physics.impact" in c.tool("guide", nodes=["physics.impact"])
+
+    # looking at another sound leaves the open one; curves can be read and replaced; unsaved changes survive opening another
+    well = "presets/stone_in_well.sfgraph.json"
+    other = c.tool("look", id=well)
+    assert other["id"] == well and not other["open"] and not other["unsaved_changes"] and c.tool("look")["id"] == pan
+    assert other["curves"]["spray_env.gain_db"]["points"][0] == [0.0, -90.0], other["curves"]
+    assert c.tool("look")["unsaved_changes"]
+    c.tool("open", id=well)
+    assert "whole curve" in c.tool("change", changes={"spray_env.gain_db": 3}, why="x")
+    c.tool("change", changes={"spray_env.gain_db": [[0, -90], [0.8, 0], [1.2, -90]]}, why="shorter spray")
+    assert c.tool("look")["curves"]["spray_env.gain_db"]["points"] == [[0.0, -90], [0.8, 0], [1.2, -90]]
+    assert c.tool("open", id=pan)["macros"]["impact_energy"] == 0.4
 
     # a new sound, rated, then improved: the listener's words arrive, nothing is overwritten
-    assert "level_db" in c.tool("guide") and "contact_ms" in c.tool("guide", nodes=["sf.physics.impact"])
+    assert "level_db" in c.tool("guide") and "sf.physics.liquid" in c.tool("guide") and len(c.tool("guide")) < 8000 and "contact_ms" in c.tool("guide", nodes=["sf.physics.impact"])
     assert "no parameter 'wobble'" in c.tool("create", sheet={**SHEET, "sources": [{**SHEET["sources"][0], "params": {"wobble": 1}}]}, why="x")
     made = c.tool("create", sheet=SHEET, why="敲一下")
     _, folder, v = made["id"].split(":")
