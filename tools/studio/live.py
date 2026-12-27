@@ -2,7 +2,7 @@
 
 One document, two editors. The page sends its document whenever it renders;
 the AI's changes are checked and measured here first, then the page picks them
-up, plays them and keeps them undoable. Nothing here starts a model or costs money.
+up, plays them and keeps them undoable. Nothing here starts a model.
 """
 from __future__ import annotations
 

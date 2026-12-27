@@ -5,7 +5,7 @@ and the listener's verdicts on disk.
 
 The work itself is python/semantic/describe.py; it is imported on first use
 because it needs numpy, scipy and matplotlib, which the rest of the Studio
-does not. Every run costs money, so it only starts from an explicit request.
+does not. A run only starts from an explicit request.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = Path(os.environ.get("SONOFORGE_DESCRIBED_DIR") or ROOT / "described")
-BUDGET = 1.0      # dollars at list price, per run
+BUDGET = 1.0      # for claude --max-budget-usd: ends a run that goes in circles
 VERDICTS = ("yes", "near", "no")
 MAX_TEXT = 500
 
@@ -55,7 +55,7 @@ def available() -> dict:
         return {"ok": False, "detail": missing}
     if not shutil.which("claude"):
         return {"ok": False, "detail": "Claude Code (claude) is not installed"}
-    return {"ok": True, "detail": "", "budget": BUDGET}
+    return {"ok": True, "detail": ""}
 
 
 def text(value: object, what: str, required: bool) -> str:
@@ -127,7 +127,7 @@ def explain(error: str) -> str:
         return "The engine cannot make this sound: " + error.removeprefix("CANNOT").strip(" ：:")
     low = error.lower()
     if "budget" in low:
-        return f"Stopped at the ${BUDGET:.0f} limit without a usable sound."
+        return "Stopped without a usable sound. Try again, or describe it in more detail."
     if "login" in low or "authenticat" in low or "api key" in low:
         return "Claude Code is not signed in. Run claude in a terminal, sign in and try again."
     if error.startswith("no valid design sheet"):
@@ -145,7 +145,7 @@ def new_folder() -> str:
 
 
 class Jobs:
-    """At most one run at a time: a second one would only slow both down and double the spending."""
+    """At most one run at a time: a second one would only slow both down."""
 
     def __init__(self, binary: Path):
         self.binary, self.lock, self.job, self.llm = binary, threading.Lock(), None, None

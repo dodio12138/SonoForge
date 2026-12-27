@@ -55,27 +55,25 @@ python3 tools/studio/server.py
 
 ### 和 AI 一起做声音
 
-你平时用的 AI（Claude Code、Codex 等）通过 MCP 接进 Studio，和你共用网页上打开的那个声音。
+用你自己的 agent（Claude Code、Codex，或任何支持 MCP 的）接进网页，和你共用打开的那个声音。不用编译任何东西：
 
-1. 装好测量声音用的 Python 库，并让 Studio 开着：
+1. 打开[浏览器里的 Studio](https://dodio12138.github.io/sonoforge/studio.html)，点“接入 AI”。
+2. 复制命令，在终端运行，然后和你的 agent 新开一个对话。
+3. 回到网页点“连接”。浏览器可能会问是否允许网页访问你的电脑，选允许。Chrome、Edge、Firefox 可以，Safari 不行。
 
-   ```bash
-   python3 -m pip install -r python/requirements.txt
-   ```
+然后直接说要什么：
 
-2. 接入 AI。在本项目文件夹里，Claude Code 会自己找到服务，第一次问你是否允许 `sonoforge`。其他文件夹或其他 AI，点 Studio 右上角“接入 AI”，复制命令去运行。
+> 做一个声音：把水壶里的水倒进玻璃杯，快满时停下。
 
-3. 新开一个对话，直接说要什么：
+> 看看我现在打开的声音，太尖了。
 
-   > 做一个声音：把水壶里的水倒进玻璃杯，快满时停下。
+AI 能看到参数、测量结果、频谱图和你的评价。它一改，网页马上跟着变并播放，不满意就点“撤销”。新做的声音和新的一版都会另存，不覆盖旧的。[有哪些工具、怎么工作](docs/studio.zh-CN.md#接入-ai)
 
-   > 看看我现在打开的声音，太尖了。
-
-AI 能看到参数、测量结果、频谱图和你的评价。它一改，网页马上跟着变并播放，不满意就点“撤销”。新做的声音和新的一版都会另存，不覆盖旧的。SonoForge 不会另外启动模型，用的只是你这个对话自己的额度。[有哪些工具、怎么工作](docs/studio.zh-CN.md#接入-ai)
+在自己电脑上运行的 Studio 用法一样，另外要装测量声音用的库：`python3 -m pip install -r python/requirements.txt`。在本项目文件夹里，Claude Code 会自己找到服务，第一次问你是否允许 `sonoforge`。
 
 #### 没开 AI 对话时
 
-Studio 下方的输入框也能做同样的事。它会在后台启动 [Claude Code](https://claude.com/claude-code) 命令行，需要先装好并登录，**每点一次“生成”或“修改”都单独计费**：实测约一分钟，按标价 0.15–1.2 美元，花到 1 美元就不再追加修改。写脚本时可以用：
+Studio 下方的输入框也能做同样的事，它调用的是 [Claude Code](https://claude.com/claude-code) 命令行，需要先装好并登录。写一句描述点“生成”，或说出哪里不对点“修改”，约一分钟。写脚本时可以用：
 
 ```bash
 python3 python/semantic/describe.py "把水壶里的水倒进玻璃杯，快满时停下" -o build/water
@@ -87,7 +85,7 @@ python3 python/semantic/describe.py --revise build/water "太糊，太闷"
 
 ### 构建网页版
 
-介绍页和 Studio 也能做成纯静态网站，引擎编译成 WebAssembly，在访问者的浏览器里运行。预设、滑块、节点图、导出和浏览器内保存都能用；AI 生成和对照录音不行。需要 [Emscripten](docs/dependencies.md)。
+介绍页和 Studio 也能做成纯静态网站，引擎编译成 WebAssembly，在访问者的浏览器里运行。预设、滑块、节点图、导出、浏览器内保存，以及通过 MCP 和 AI 一起调都能用；对照录音不行。需要 [Emscripten](docs/dependencies.md)。
 
 ```bash
 python3 tools/web/build.py
@@ -97,7 +95,7 @@ python3 tools/web/build.py
 python3 -m http.server --bind 127.0.0.1 -d build/site
 ```
 
-`node tools/web/check.mjs` 用两种引擎渲染全部预设并逐样本比较：61 个里 57 个的差异至少比峰值低 140 dB；另外 4 个含粘滑摩擦，舍入误差会被放大，得到同一个声音的另一次演奏。
+`node tools/web/check_design.mjs` 检查设计稿在浏览器里和在 Python 里得到同样的节点图和测量。`node tools/web/check.mjs` 用两种引擎渲染全部预设并逐样本比较：61 个里 57 个的差异至少比峰值低 140 dB；另外 4 个含粘滑摩擦，舍入误差会被放大，得到同一个声音的另一次演奏。
 
 ### 直接用命令行
 
@@ -131,9 +129,9 @@ python3 -m http.server --bind 127.0.0.1 -d build/site
 |---|---|
 | 引擎、节点图格式、命令行、离线渲染、实时播放 | 可用，有自动测试 |
 | Studio 编辑界面 | 可用 |
-| 通过 MCP 和 AI 一起做、改声音 | 可用，需要 Studio 在本机运行 |
+| 通过 MCP 和 AI 一起做、改声音 | 网页版和本机 Studio 都可用 |
 | Studio 的输入框和 `describe.py` | 命令行真实用过；输入框目前只用假模型走通过 |
-| [静态网页版](https://dodio12138.github.io/sonoforge/) | 已上线，不含 AI |
+| [静态网页版](https://dodio12138.github.io/sonoforge/) | 已上线，可以接 AI |
 | Faust 节点 | 可选，默认关闭 |
 
 **像不像？** 目前只有一位听者的小样本，不能当成普遍结论：

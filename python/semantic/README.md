@@ -3,7 +3,7 @@
 **平时做声音不用直接跑这里的脚本**：把你的 AI 对话通过 MCP 接进 Studio 就行，见[接入 AI](../../docs/studio.zh-CN.md#接入-ai)。这里是底层的代码：
 
 - `design.py`：设计稿 → 配平、测量过的节点图。MCP 的 `create` 和下面的 `describe.py` 都用它。
-- `describe.py`：不开 AI 对话时的另一条路，自己启动 Claude Code 命令行，单独计费。Studio 下方的输入框用的就是它（`tools/studio/described.py`）。
+- `describe.py`：不开 AI 对话时的另一条路，调用 Claude Code 命令行。Studio 下方的输入框用的就是它（`tools/studio/described.py`）。
 - `text_to_sound.py`：早期版本，界面里已经不用，保留作离线的关键词映射。
 
 ## 描述 → 设计稿 → 声音（`describe.py`、`design.py`）
@@ -18,7 +18,7 @@ python3 python/semantic/describe.py --revise 目录 "听完的意见"
 
 - 通过本机 Claude Code（`claude -p`）调用模型，不开放任何工具，模型只能回答一份设计稿。
 - 每一版留下 `vN.sheet.json`（设计稿）、`vN.sfgraph.json`（可在 Studio 或命令行使用的节点图）、`vN.wav`、`vN.png`（频谱图）、`vN.meta.json`。
-- 模型最多根据测量结果自查 2 次；`--budget` 是花费上限（按标价，默认 1 美元）。
+- 模型最多根据测量结果自查 2 次。
 
 设计稿也可以手写，不需要模型：`design.py format` 看格式，`design.py nodes` 看可用节点和参数，`design.py build 稿.json -o 图.sfgraph.json --wav 声音.wav` 生成。例子在 [`.claude/skills/sound-tuning/examples/`](../../.claude/skills/sound-tuning/examples/)。
 
@@ -37,4 +37,4 @@ python3 python/semantic/describe.py --revise 目录 "听完的意见"
 python3 python/semantic/text_to_sound.py "沉重的铁剑猛击盾牌" --mode rules -o sword.json
 ```
 
-测试：`tests/python/test_text_to_sound.py`（规则映射 + 用模拟客户端验证 Claude 请求格式、计划转换与修正循环，不联网、不计费）。
+测试：`tests/python/test_text_to_sound.py`（规则映射 + 用模拟客户端验证 Claude 请求格式、计划转换与修正循环，不联网）。

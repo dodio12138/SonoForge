@@ -17,9 +17,9 @@ from test_studio_server import free_port  # noqa: E402
 
 
 class Client:
-    def __init__(self, root, base):
+    def __init__(self, root, base, env=None):
         self.p = subprocess.Popen([sys.executable, str(root / "tools/mcp/server.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  text=True, encoding="utf-8", env=dict(os.environ, SONOFORGE_STUDIO=base))
+                                  text=True, encoding="utf-8", env=dict(os.environ, SONOFORGE_STUDIO=base, **(env or {"SONOFORGE_BRIDGE": str(free_port())})))
         self.n = 0
 
     def ask(self, method, **params):
@@ -89,8 +89,46 @@ def check(c, base):
     assert call(base, "/api/live/change", {"changes": {"seed": 1}}, Origin="https://example.com")[0] == 403
 
 
+def page_call(port, path, body=None, origin="https://dodio12138.github.io"):
+    return call(f"http://127.0.0.1:{port}", path, body, **({"Origin": origin} if origin else {}))
+
+
+def check_bridge(root):
+    """The web page's side of the MCP server, played by this test."""
+    port = free_port()
+    env = {"SONOFORGE_BRIDGE": str(port)}
+    first = Client(root, "http://127.0.0.1:1", env)
+    assert "Connect an AI" in first.tool("look")
+    assert page_call(port, "/next?page=a&hello=1") == (200, {})
+    for origin in ("https://example.com", "https://dodio12138.github.io.evil.test", None):
+        assert page_call(port, "/next?page=a", origin=origin)[0] == 403, origin
+    assert page_call(port, "/call", {"tool": "look", "args": {}})[0] == 403          # only programs may ask, no page
+
+    def serve(page, reply):
+        job = page_call(port, f"/next?page={page}")[1]
+        page_call(port, "/result", {"job": job["job"], **reply})
+        done.append(job)
+    done = []
+    second = Client(root, "http://127.0.0.1:1", env)                                 # another conversation, through the first
+    for client in (first, second):
+        t = threading.Thread(target=serve, args=("a", {"ok": True, "out": {"id": "x", "picture_png": "AAAA"}}))
+        t.start()
+        assert client.tool("change", changes={"seed": 1}, why="w") == {"id": "x", "_pictures": 1}
+        t.join(10)
+        assert done.pop()["args"] == {"changes": {"seed": 1}, "why": "w"}
+    t = threading.Thread(target=serve, args=("a", {"ok": False, "error": "no node 'ghost'"}))
+    t.start()
+    assert second.tool("look") == "ERROR no node 'ghost'"
+    t.join(10)
+    assert page_call(port, "/next?page=b&hello=1") == (200, {}) and page_call(port, "/next?page=a") == (200, {"replaced": True})
+    for client in (first, second):
+        client.p.stdin.close()
+        client.p.wait(timeout=10)
+
+
 def main() -> int:
     exe, root = sys.argv[1], pathlib.Path(sys.argv[2])
+    check_bridge(root)
     try:
         import matplotlib, numpy, scipy  # noqa: E401, F401, PLC0415
     except ImportError as e:
@@ -100,7 +138,7 @@ def main() -> int:
         port = free_port()
         base = f"http://127.0.0.1:{port}"
         c = Client(root, base)
-        assert "not running" in c.tool("look")
+        assert "No SonoForge page is connected" in c.tool("look")
         studio = subprocess.Popen([sys.executable, str(root / "tools/studio/server.py"), "--port", str(port), "--sonoforge", exe],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, SONOFORGE_DESCRIBED_DIR=tmp))
         try:

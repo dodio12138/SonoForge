@@ -12,7 +12,9 @@ Open <http://127.0.0.1:8765>.
 
 ## Connect an AI
 
-Sounds are made and changed mainly from your own AI conversation. It shares the sound open in the page through the MCP server [`tools/mcp/server.py`](../tools/mcp/server.py). The server talks only to the Studio on this computer and starts no other model, so the only usage is that conversation's own.
+Sounds are made and changed mainly from your own AI conversation. It shares the sound open in the page through the MCP server [`tools/mcp/server.py`](../tools/mcp/server.py). Any agent that speaks MCP will do. The server talks only to this computer.
+
+This page is about the Studio on your own computer. [The one on the web](https://dodio12138.github.io/sonoforge/studio.html) offers the same tools without anything to install: its command downloads the server, and after you press **Connect** the page fetches work from it at 127.0.0.1:8766 and does it with the engine in your browser. If both are open, the web page that is connected comes first.
 
 **You need** a running Studio and the packages in `python/requirements.txt`, which measure the sound and draw its spectrogram.
 
@@ -38,7 +40,7 @@ Sounds are made and changed mainly from your own AI conversation. It shares the 
 
 This is for when no AI conversation is open. Write a description and press Create, or open a version, write what is wrong and press Revise. Enter sends, Shift + Enter starts a new line.
 
-It is a separate route from MCP. The box starts the Claude Code command line (`claude -p`) in the background, which has to be installed and signed in, and **each run is billed separately**. A run takes about a minute, makes no further revisions once $1 is spent at list price, and can be cancelled. It sees only the description, the last design sheet, the measurements and your remarks. Values you changed by hand do not carry over.
+It runs the Claude Code command line (`claude -p`) in the background, which has to be installed and signed in. A run takes about a minute and can be cancelled. It sees only the description, the last design sheet, the measurements and your remarks. Values you changed by hand do not carry over.
 
 ## The page
 
@@ -48,7 +50,7 @@ It is a separate route from MCP. The box starts the Claude Code command line (`c
 - Sounds made this way, and your verdicts, are kept on this computer in `described/`, outside the repository. Save project copies one to `projects/`.
 - **Simple**: the sliders of a preset. The sound is rendered again as you move them and plays when you let go. Below each slider are the parameters it drives.
 - **Advanced**: every parameter of every node. Nodes can be switched off. Parameters driven by a slider are read-only here, and those the engine refuses are marked.
-- **Graph**: drag nodes; drag from an output to an input to connect; Delete removes the selection; add nodes and trigger times on the right. Connections that cannot work are refused at once. Scroll to zoom, drag the background to pan.
+- **Graph**: right-click or double-click the background to add a node there; drag from an output to an input to connect, or let go over nothing to add a node that is already connected. Right-click a node to duplicate, turn off or remove it. Select one to edit it and its trigger times on the right. Connections that cannot work are refused at once. Scroll to zoom, drag the background to pan.
 - **Waveform and spectrum**: click the waveform to play from there.
 - **Seed**: the same seed gives exactly the same sound; another seed gives a variant.
 - **A / B**: two slots to compare. **Undo and redo** (⌘Z, ⇧⌘Z) cover every kind of edit.

@@ -213,7 +213,7 @@ def main() -> int:
     ap.add_argument("-o", "--output", type=Path)
     ap.add_argument("--revise", type=Path)
     ap.add_argument("--model", default=MODEL)
-    ap.add_argument("--budget", type=float, default=1.0, help="stop at this many (list price) dollars")
+    ap.add_argument("--budget", type=float, default=1.0, help="passed on to claude --max-budget-usd")
     args = ap.parse_args()
     if bool(args.output) == bool(args.revise):
         ap.error("give either -o DIR or --revise DIR")
@@ -230,7 +230,7 @@ def main() -> int:
         request = first_request(prompt)
     result = converse(llm, request, binary, log=print)
     base = write(result, llm, folder, prompt, time.time() - t, **more)
-    print(f"\n{result['words']}\n\n{base}.wav  {time.time() - t:.0f} s, tokens {llm.tokens}, about ${llm.cost:.2f} at list price")
+    print(f"\n{result['words']}\n\n{base}.wav  {time.time() - t:.0f} s, tokens {llm.tokens}")
     return 0
 
 

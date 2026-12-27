@@ -27,7 +27,7 @@ def main() -> int:
         if s and not re.fullmatch(r"[\d.]+k? Hz( T60)?|Q", s) and s not in zh and not any(p.match(s) for p in patterns):
             missing.add(s)
 
-    for path in [*web.glob("*.js"), *web.glob("*.html"), *(root / "dsp/native").glob("*.cpp"), root / "tools/studio/server.py", root / "tools/studio/described.py"]:
+    for path in [*web.glob("*.js"), *(root / "tools/web").glob("*.js"), *web.glob("*.html"), *(root / "dsp/native").glob("*.cpp"), root / "tools/studio/server.py", root / "tools/studio/described.py"]:
         if path.name in ("zh.js", "i18n.js"):
             continue
         text = path.read_text(encoding="utf-8")

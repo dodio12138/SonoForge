@@ -20,13 +20,13 @@ API
     GET  /api/described/document?id=...&v=N   the Sound Graph of one version
     GET  /api/describe              the current or last run {state, stage, sound, version, error, seconds, cost}
     POST /api/describe              {prompt} -> first version, or {id, version, feedback} -> next version.
-                                    Runs in the background through the local Claude Code CLI and COSTS MONEY.
+                                    Runs in the background through the local Claude Code CLI.
     POST /api/describe/cancel       stop the current run
     POST /api/described/rate        {id, version, verdict: yes|near|no, tags, note}
     GET  /api/live?seen=N           the open sound {id, doc, ai: {rev, why, changes}}; waits for an AI change after N
     POST /api/live                  {id, doc, seen} from the page
     GET  /api/live/look | sounds | guide?node=...   for an AI (tools/mcp/server.py): the open sound measured and
-    POST /api/live/change | open | create           drawn, and changes that the page follows. No model, no cost.
+    POST /api/live/change | open | create           drawn, and changes that the page follows.
     GET  /api/compare/list          calibrated presets and whether their reference recording is present locally
     POST /api/compare               {id, document?} -> score, per-component distances, both clips (base64 WAV)
                                     and plot data (envelopes, spectra, band spectrograms, stereo width)
@@ -512,7 +512,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def check_origin(self, posting: bool) -> None:
-        """Only our own pages may use the API: a run costs money, and any web page the
+        """Only our own pages may use the API: it runs programs, and any web page the
         user has open could otherwise send requests to 127.0.0.1."""
         host = self.headers.get("Host", "")
         origin = self.headers.get("Origin")

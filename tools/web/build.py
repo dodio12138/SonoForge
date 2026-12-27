@@ -20,6 +20,8 @@ WEB = ROOT / "tools" / "studio" / "web"
 HERE = Path(__file__).resolve().parent
 SITE = ROOT / "build" / "site"
 sys.path.insert(0, str(ROOT / "tools" / "studio"))
+sys.path.insert(0, str(ROOT / "python" / "semantic"))
+import design  # noqa: E402  (needs numpy)
 import server  # noqa: E402
 
 
@@ -45,14 +47,15 @@ def main() -> None:
     (SITE / "presets").mkdir(parents=True)
 
     studio = page("index.html").replace("<body>", '<body class="web">', 1)
-    studio = studio.replace('<script src="describe.js">', '<script src="browser.js"></script>\n  <script src="describe.js">', 1)
+    studio = studio.replace('<script src="describe.js">', '<script src="design.js"></script>\n  <script src="browser.js"></script>\n  <script src="ai.js"></script>\n  <script src="describe.js">', 1)
     assert "browser.js" in studio and 'class="web"' in studio
     (SITE / "studio.html").write_text(studio, encoding="utf-8")
-    (SITE / "index.html").write_text(page("home.html").replace('class="home"', 'class="home web"'), encoding="utf-8")
-    for name in ("style.css", "home.css", "home.js", "zh.js", "i18n.js", "app.js", "describe.js", "live.js", "connect.js"):
+    (SITE / "index.html").write_text(page("home.html"), encoding="utf-8")
+    for name in ("style.css", "home.css", "home.js", "zh.js", "i18n.js", "app.js", "graphmenu.js", "describe.js", "live.js", "connect.js"):
         shutil.copy(WEB / name, SITE)
     shutil.copytree(WEB / "home", SITE / "home")
-    for f in (HERE / "browser.js", HERE / "engine_worker.js", engine / "sonoforge.js", engine / "sonoforge.wasm"):
+    shutil.copy(ROOT / "tools" / "mcp" / "server.py", SITE / "mcp.py")
+    for f in (HERE / "design.js", HERE / "browser.js", HERE / "ai.js", HERE / "engine_worker.js", engine / "sonoforge.js", engine / "sonoforge.wasm"):
         shutil.copy(f, SITE)
 
     presets = [p for p in server.discover_projects().values() if p["id"].startswith("presets/")]
@@ -63,6 +66,9 @@ def main() -> None:
         (SITE / name).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     write("presets.json", presets)
     write("nodes.json", json.loads(subprocess.run([str(native), "nodes", "--json"], capture_output=True, text=True, encoding="utf-8", check=True).stdout))
+    nodes = design.registry(native)
+    write("guide.json", {"all": f"# Design sheet\n{design.FORMAT}\n\n# Nodes and parameters\n{design.node_guide(nodes, [])}",
+                         "nodes": {n["type"]: design.node_guide([n], [n["type"]]) for n in nodes}})
     write("version.json", {"version": subprocess.run([str(native), "version"], capture_output=True, text=True, check=True).stdout.strip()})
     (SITE / ".nojekyll").touch()
     size = sum(f.stat().st_size for f in SITE.rglob("*") if f.is_file())

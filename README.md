@@ -55,27 +55,25 @@ Then open <http://127.0.0.1:8765>: choose a preset, move sliders, connect nodes,
 
 ### Work on sounds with an AI
 
-The AI you already use, such as Claude Code or Codex, connects to the Studio over MCP. You both work on the sound that is open in the page.
+Your own agent, such as Claude Code, Codex or anything else that speaks MCP, connects to the page. You both work on the sound that is open in it. Nothing has to be built:
 
-1. Install the Python packages that measure sounds, and keep the Studio running:
+1. Open [the Studio in the browser](https://dodio12138.github.io/sonoforge/studio.html) and press **Connect an AI**.
+2. Copy the command, run it in a terminal, and start a new conversation with your agent.
+3. Press **Connect** in the page. The browser may ask whether the page may reach your own computer; allow it. Chrome, Edge and Firefox can do this, Safari cannot.
 
-   ```bash
-   python3 -m pip install -r python/requirements.txt
-   ```
+Then say what you want:
 
-2. Connect your AI. In this folder Claude Code finds the server by itself and asks once whether to allow `sonoforge`. For any other folder or AI, press **Connect an AI** in the Studio, copy the command and run it.
+> Make the sound of water poured from a jug into a glass, stopping when it is nearly full.
 
-3. Start a new conversation and say what you want:
+> Look at the sound I have open. It is too shrill.
 
-   > Make the sound of water poured from a jug into a glass, stopping when it is nearly full.
+The AI reads the parameters, the measurements, a spectrogram and your verdict. What it changes appears and plays in your page at once, and Undo takes it back. A new sound, or a new version of one, is kept beside the earlier ones. [The tools and how they behave](docs/studio.md#connect-an-ai)
 
-   > Look at the sound I have open. It is too shrill.
-
-The AI reads the parameters, the measurements, a spectrogram and your verdict. What it changes appears and plays in your page at once, and Undo takes it back. A new sound, or a new version of one, is kept beside the earlier ones. SonoForge starts no other model: the only usage is your own conversation's. [The tools and how they behave](docs/studio.md#connect-an-ai)
+The Studio on your own computer works the same way. It also needs the packages that measure sounds: `python3 -m pip install -r python/requirements.txt`. In this folder Claude Code finds the server by itself and asks once whether to allow `sonoforge`.
 
 #### Without a conversation open
 
-The box at the bottom of the Studio does the same job on its own. It starts the [Claude Code](https://claude.com/claude-code) command line in the background, which has to be installed and signed in, **and every press of Create or Revise is billed separately**: about a minute and $0.15 to $1.20 at list price in our runs, with no further revisions once $1 is spent. For scripts:
+The box at the bottom of the Studio does the same job through the [Claude Code](https://claude.com/claude-code) command line, which has to be installed and signed in. Write a description and press Create, or say what is wrong and press Revise. A run takes about a minute. For scripts:
 
 ```bash
 python3 python/semantic/describe.py "Water poured from a jug into a glass, stopping when it is nearly full" -o build/water
@@ -87,7 +85,7 @@ python3 python/semantic/describe.py --revise build/water "muddy, too dull"
 
 ### Build the web version
 
-The introduction page and the Studio can also run as a plain static site, with the engine compiled to WebAssembly. Presets, sliders, the graph, export and saving in the browser all work there. Making sounds with an AI and comparing with recordings do not. It needs [Emscripten](docs/dependencies.md).
+The introduction page and the Studio can also run as a plain static site, with the engine compiled to WebAssembly. Presets, sliders, the graph, export, saving in the browser and working with an AI over MCP all work there. Comparing with recordings does not. It needs [Emscripten](docs/dependencies.md).
 
 ```bash
 python3 tools/web/build.py
@@ -97,7 +95,7 @@ python3 tools/web/build.py
 python3 -m http.server --bind 127.0.0.1 -d build/site
 ```
 
-`node tools/web/check.mjs` renders every preset with both engines. 57 of 61 match to at least 140 dB below the peak. The other four contain stick-slip friction, where rounding differences grow into another take of the same sound.
+`node tools/web/check_design.mjs` makes sure that design sheets give the same graphs and measurements in the browser as in Python. `node tools/web/check.mjs` renders every preset with both engines. 57 of 61 match to at least 140 dB below the peak. The other four contain stick-slip friction, where rounding differences grow into another take of the same sound.
 
 ### Use the command line
 
@@ -131,9 +129,9 @@ There are 31 kinds of node and 61 presets.
 |---|---|
 | Engine, graph format, command line, offline and real-time rendering | works, with automated tests |
 | Studio | works |
-| Making and revising sounds with an AI over MCP | works while the Studio runs on this computer |
+| Making and revising sounds with an AI over MCP | works in the web version and in the local Studio |
 | The box in the Studio, and `describe.py` | the command line has been used for real; the box only with a scripted model so far |
-| [Static web version](https://dodio12138.github.io/sonoforge/) | online; no AI in it |
+| [Static web version](https://dodio12138.github.io/sonoforge/) | online; an AI can connect to it |
 | Faust nodes | optional, off by default |
 
 **Does it sound right?** So far there is one listener and a small sample, so do not read these as general results:
