@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const root = fileURLToPath(new URL("../../", import.meta.url)), require = createRequire(import.meta.url);
 const Design = require(join(root, "tools/web/design.js"));
@@ -59,5 +60,24 @@ for (const path of sheets) {
 for (const [sheet, message] of [[{ name: "X" }, "name: use snake_case"], [{ name: "a", duration_s: 1, sources: [{ id: "hit", node: "sf.physics.impact", level_db: -6, params: { wobble: 1 } }] }, "source 'hit': sf.physics.impact has no parameter 'wobble'"]]) {
   await Design.build(sheet, nodes, engine).then(() => { bad++; console.log("a broken sheet was accepted"); }, (e) => { if (e.message !== message) { bad++; console.log(`${e.message} / ${message}`); } });
 }
+
+// ai.js against tools/studio/live.py: what each macro of every preset sets
+const source = readFileSync(join(root, "tools/web/ai.js"), "utf8"), part = source.slice(source.indexOf("const timesOf"), source.indexOf("const said"));
+const page = new Function("clone", `${part}; return { macrosOf, setByMacros };`)(structuredClone);
+const presets = join(root, "presets"), theirs = JSON.parse(execFileSync(process.env.PYTHON || "python3", ["-c", `
+import json, sys
+from pathlib import Path
+sys.path[:0] = [sys.argv[1] + "/tools/studio", sys.argv[1] + "/python/semantic"]
+from live import Live
+live = Live(None, json.loads(Path(sys.argv[1], "build/site/nodes.json").read_text("utf-8")), None, None)
+docs = {p.name: json.loads(p.read_text("utf-8")) for p in Path(sys.argv[1], "presets").glob("*.sfgraph.json")}
+print(json.dumps({k: [live._macros(d), live._set_by_macros(d)] for k, d in docs.items()}))`, root], { encoding: "utf8", maxBuffer: 1e8 }));
+const differ = [];
+for (const [name, says] of Object.entries(theirs)) {
+  const doc = JSON.parse(readFileSync(join(presets, name), "utf8")), mine = JSON.parse(JSON.stringify([page.macrosOf(doc, nodes), page.setByMacros(doc, nodes)]));
+  if (!isDeepStrictEqual(mine, says)) differ.push(name);
+}
+console.log(`macros of ${Object.keys(theirs).length} presets: ${differ.length ? `differ in ${differ.join(", ")}` : "the same"}`);
+bad += differ.length;
 rmSync(tmp, { recursive: true });
 process.exit(bad ? 1 : 0);

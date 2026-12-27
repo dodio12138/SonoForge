@@ -14,6 +14,7 @@ import re
 import tempfile
 import threading
 import time
+from decimal import ROUND_HALF_UP, Context
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -47,6 +48,77 @@ def name_nodes(message: str, doc: dict) -> str:
 
 def _is_number(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+FOUR = Context(prec=4, rounding=ROUND_HALF_UP)      # as toPrecision(4) in the page
+
+
+def _short(v: object) -> object:
+    """Four digits are enough to read."""
+    if not _is_number(v):
+        return v
+    r = float(FOUR.create_decimal(v))
+    return int(r) if r.is_integer() else r
+
+
+def _bound(transform: dict | None, v: object) -> object:
+    """What a binding sets when its macro is at v: the same sums as the engine's validator.cpp."""
+    t = transform or {}
+    kind, x = t.get("kind", "linear"), float(v) if isinstance(v, (bool, int, float)) else 0.0
+    low, high = t.get("minimum"), t.get("maximum")
+    if kind == "lookup":
+        table = t.get("table")
+        if isinstance(table, list):
+            return table[v] if type(v) is int and 0 <= v < len(table) else None
+        return (table or {}).get(str(v).lower() if isinstance(v, bool) else str(v))
+    if kind == "exponential":
+        return low * (high / low) ** min(1.0, max(0.0, x)) if low and high and low > 0 and high > 0 else None
+    if kind == "piecewise":
+        points = t.get("points") or []
+        if not points or x <= points[0][0]:
+            return points[0][1] if points else None
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            if x < bx:
+                u = (x - ax) / (bx - ax)
+                return ay * (by / ay) ** u if t.get("interpolation") == "log" else ay + (by - ay) * u
+        return points[-1][1]
+    y = t.get("scale", 1.0) * x + t.get("offset", 0.0)
+    if kind == "clamped_linear":
+        y = y if low is None else max(low, y)
+        y = y if high is None else min(high, y)
+    return y
+
+
+def _fit(spec: dict | None, v: object) -> object:
+    """The engine rounds what a binding gives and keeps it inside the parameter's own range."""
+    if not spec or not _is_number(v):
+        return v
+    kind, names = spec.get("type"), spec.get("enum_values") or []
+    if kind == "bool":
+        return v >= 0.5
+    if kind in ("int", "enum", "seed"):
+        v = math.copysign(math.floor(abs(v) + 0.5), v)
+    if kind == "enum":
+        return names[int(min(len(names) - 1, max(0, v)))]
+    low, high = spec.get("minimum"), spec.get("maximum")
+    v = v if low is None else max(low, v)
+    return _short(v if high is None else min(high, v))
+
+
+def _macro_places(macro: object) -> list:
+    """Where to show what a macro does: its choices, or both ends and the middle."""
+    if not isinstance(macro, dict):
+        return []
+    kind, low, high = macro.get("type", "float"), macro.get("minimum"), macro.get("maximum")
+    if kind == "enum":
+        return list(macro.get("options") or [])
+    if kind == "bool":
+        return [False, True]
+    if macro.get("stops"):
+        return [s["value"] for s in macro["stops"]]
+    if low is None or high is None:
+        return []
+    return [low, int((low + high) // 2) if kind == "int" else _short((low + high) / 2), high]
 
 
 def _split(sound: object) -> tuple[str, int]:
@@ -162,14 +234,17 @@ class Live:
             unsaved = True
         nodes = {}
         for n in doc["nodes"]:
-            nodes[n["id"]] = {"type": n["type"], "parameters": n.get("parameters", {})}
+            nodes[n["id"]] = {"type": n["type"], "parameters": dict(n.get("parameters", {}))}
             if not n.get("enabled", True):
                 nodes[n["id"]]["enabled"] = False
             if at := self._times(doc, n["id"]):
                 nodes[n["id"]]["at_s"] = at
+        for key, value in self._set_by_macros(doc).items():      # what is heard, not the unused number in the file
+            node, _, param = key.partition(".")
+            nodes[node]["parameters"][param] = value
         out = {"id": sound, "open": not other, "unsaved_changes": unsaved, "name": doc.get("name"), "description": (doc.get("metadata") or {}).get("description", ""), "nodes": nodes,
                "connections": [f"{c['from']['node']}.{c['from']['port']} -> {c['to']['node']}.{c['to']['port']}" for c in doc.get("connections", [])],
-               "macros": {k: m.get("value") if isinstance(m, dict) else m for k, m in (doc.get("macros") or {}).items()},
+               "macros": self._macros(doc),
                "driven": self._driven(doc), "curves": self._curves(doc), "seed": doc.get("seed"), "measured": notes}
         if sound.startswith("described:"):
             base = described.version(*_split(sound))
@@ -191,6 +266,57 @@ class Live:
         out = {name(b): "macro." + str(b.get("source", "")).removeprefix("macros.") for b in doc.get("bindings") or []}
         return {**out, **{name(a): "a curve over time" for a in doc.get("automation") or []}}
 
+    def _bindings(self, doc: dict) -> list:
+        """(parameter, macro, what the parameter becomes for a macro value) wherever a macro has the last word."""
+        driven, types, out = self._driven(doc), {n["id"]: n["type"] for n in doc["nodes"]}, []
+        for b in doc.get("bindings") or []:
+            key, macro = f"{b['target']['node']}.{b['target']['parameter']}", str(b.get("source", "")).removeprefix("macros.")
+            if driven[key] == "macro." + macro and macro in (doc.get("macros") or {}):
+                specs = self.registry.get(types.get(b["target"]["node"]), {}).get("parameters", [])
+                spec = next((p for p in specs if p["id"] == b["target"]["parameter"]), None)
+                out.append((key, macro, lambda v, t=b.get("transform"), spec=spec: _fit(spec, _bound(t, v))))
+        return out
+
+    def _set_by_macros(self, doc: dict) -> dict[str, object]:
+        def now(m: object) -> object:
+            return m.get("value") if isinstance(m, dict) else m
+        return {key: gives(now(doc["macros"][macro])) for key, macro, gives in self._bindings(doc)}
+
+    def _macros(self, doc: dict) -> dict[str, dict]:
+        """Each macro's value, and what it sets its parameters to at a few places."""
+        out = {}
+        for name, m in (doc.get("macros") or {}).items():
+            out[name] = {"value": m.get("value"), **{k: m[k] for k in ("label", "variation") if m.get(k)}} if isinstance(m, dict) else {"value": m}
+            if places := _macro_places(m):
+                out[name]["at"] = places
+                if m.get("stops"):
+                    out[name]["at_means"] = [s.get("label") for s in m["stops"]]
+                out[name]["sets"] = {key: [gives(v) for v in places] for key, macro, gives in self._bindings(doc) if macro == name}
+        return out
+
+    def _set_macro(self, doc: dict, name: str, value: object) -> object:
+        macros = doc.get("macros") or {}
+        if name not in macros:
+            raise Refused(400, suggest(name, macros, f"no macro '{name}'") + (f". There are: {', '.join(macros)}" if macros else ". This sound has none"))
+        m = macros[name]
+        if not isinstance(m, dict):
+            if not _is_number(value):
+                raise Refused(400, f"macro.{name} must be a number")
+            macros[name] = value
+            return m
+        kind, low, high = m.get("type", "float"), m.get("minimum"), m.get("maximum")
+        if kind == "enum":
+            ok, want = value in (m.get("options") or []), "one of " + ", ".join(map(str, m.get("options") or []))
+        elif kind == "bool":
+            ok, want = isinstance(value, bool), "true or false"
+        else:
+            ok = _is_number(value) and (kind != "int" or type(value) is int) and (low is None or value >= low) and (high is None or value <= high)
+            want = ("a whole number" if kind == "int" else "a number") + (f" from {_short(low)} to {_short(high)}" if low is not None and high is not None else "")
+        if not ok:
+            raise Refused(400, f"macro.{name} must be {want}")
+        old, m["value"] = m.get("value"), value
+        return old
+
     @staticmethod
     def _curves(doc: dict) -> dict[str, dict]:
         sr = doc["audio"]["sample_rate"]
@@ -207,13 +333,7 @@ class Live:
                     raise Refused(400, "seed must be a whole number, 0 or more")
                 old, doc["seed"] = doc.get("seed"), value
             elif owner == "macro":
-                macro = (doc.get("macros") or {}).get(param)
-                if macro is None or not _is_number(value):
-                    raise Refused(400, f"no macro '{param}', or its value is not a number")
-                if isinstance(macro, dict):
-                    old, macro["value"] = macro.get("value"), value
-                else:
-                    old, doc["macros"][param] = macro, value
+                old = self._set_macro(doc, param, value)
             elif owner not in nodes:
                 raise Refused(400, f"no node '{owner}'; there are: {', '.join(nodes)}, and macro.<name>, seed")
             elif param == "enabled":
@@ -233,7 +353,9 @@ class Live:
                 if param not in known:
                     raise Refused(400, suggest(param, known, f"{owner} ({nodes[owner]['type']}) has no parameter '{param}'") + ". `guide` with this node type lists them all")
                 if key in driven and driven[key].startswith("macro."):
-                    raise Refused(400, f"{key} is set by {driven[key]}, change that instead")
+                    m = self._macros(doc).get(driven[key].removeprefix("macro."), {})
+                    does = f": at {json.dumps(m['at'])} it makes this {json.dumps(m['sets'][key])}" if key in m.get("sets", {}) else ""
+                    raise Refused(400, f"{key} is set by {driven[key]}, change that instead{does}")
                 if key in driven:
                     if not isinstance(value, list) or not value or not all(isinstance(p, list) and len(p) == 2 and all(map(_is_number, p)) and p[0] >= 0 for p in value):
                         raise Refused(400, f"{key} follows a curve (a trigger time with a velocity makes one too). Give the whole curve: [[seconds, value], ...]; `look` shows it under curves")
@@ -261,12 +383,14 @@ class Live:
         with self.work:
             rev, sound, doc = self._current()
             before, _ = self._measure(doc)
+            was = self._set_by_macros(doc)
             lines = self._apply(doc, changes)
             if not lines:
                 raise Refused(400, "those are already the values")
             after, png = self._measure(doc)
             self._publish(sound, doc, why, lines, expected=rev)
-        return {"changed": lines, "before": before, "after": after, "picture_png": base64.b64encode(png).decode("ascii")}
+        moved = {k: [was.get(k), v] for k, v in self._set_by_macros(doc).items() if was.get(k) != v}
+        return {"changed": lines, **({"macros_moved": moved} if moved else {}), "before": before, "after": after, "picture_png": base64.b64encode(png).decode("ascii")}
 
     def open(self, data: dict) -> dict:
         sound = data.get("id")

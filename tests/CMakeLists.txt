@@ -50,6 +50,9 @@ if(Python3_FOUND AND SONOFORGE_BUILD_CLI)
     add_test(NAME python_mcp
              COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/python/test_mcp.py
                      $<TARGET_FILE:sonoforge> ${PROJECT_SOURCE_DIR})
+    add_test(NAME python_macros
+             COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/python/test_macros.py
+                     $<TARGET_FILE:sonoforge> ${PROJECT_SOURCE_DIR})
     add_test(NAME python_studio_describe
              COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/python/test_studio_describe.py
                      $<TARGET_FILE:sonoforge> ${PROJECT_SOURCE_DIR})

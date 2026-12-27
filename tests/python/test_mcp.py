@@ -54,8 +54,16 @@ def check(c, base):
     assert pan in [p["id"] for p in c.tool("sounds")["projects"]]
     seen = c.tool("open", id=pan)
     assert seen["_pictures"] == 1 and seen["nodes"]["impact"]["type"] == "sf.excitation.impact" and seen["measured"], seen
-    assert "macro.impact_energy" in c.tool("change", changes={"impact.energy": 0.5}, why="x")       # driven by a macro
-    assert c.tool("change", changes={"macro.impact_energy": 0.4}, why="轻一点")["changed"] == ["macro.impact_energy 1.0 → 0.4"]
+    # a parameter driven by a macro: shown as it is heard, with what the macro does to it
+    energy = seen["macros"]["impact_energy"]
+    assert seen["driven"]["impact.energy"] == "macro.impact_energy" and len(energy["at"]) == len(energy["sets"]["impact.energy"]) == 3, energy
+    refused = c.tool("change", changes={"impact.energy": 0.5}, why="x")
+    assert "macro.impact_energy" in refused and json.dumps(energy["sets"]["impact.energy"]) in refused, refused
+    assert "must be a number from" in c.tool("change", changes={"macro.impact_energy": 1e6}, why="x")
+    assert "did you mean impact_energy" in c.tool("change", changes={"macro.impact_enrgy": 0.4}, why="x")
+    done = c.tool("change", changes={"macro.impact_energy": 0.4}, why="轻一点")
+    assert done["changed"] == ["macro.impact_energy 1.0 → 0.4"] and done["macros_moved"]["impact.energy"][0] == seen["nodes"]["impact"]["parameters"]["energy"], done
+    assert c.tool("look")["nodes"]["impact"]["parameters"]["energy"] == done["macros_moved"]["impact.energy"][1]
     for bad in ({"ghost.x": 1}, {"impact.x": 1}, {"impact.contact_ms": 1e9}, {"impact.contact_ms": None}, {}, {"seed": -1}):
         assert str(c.tool("change", changes=bad, why="x")).startswith("ERROR"), bad
     assert "no such sound" in c.tool("open", id="../../etc/passwd")
@@ -74,7 +82,7 @@ def check(c, base):
     assert "whole curve" in c.tool("change", changes={"spray_env.gain_db": 3}, why="x")
     c.tool("change", changes={"spray_env.gain_db": [[0, -90], [0.8, 0], [1.2, -90]]}, why="shorter spray")
     assert c.tool("look")["curves"]["spray_env.gain_db"]["points"] == [[0.0, -90], [0.8, 0], [1.2, -90]]
-    assert c.tool("open", id=pan)["macros"]["impact_energy"] == 0.4
+    assert c.tool("open", id=pan)["macros"]["impact_energy"]["value"] == 0.4
 
     # a new sound, rated, then improved: the listener's words arrive, nothing is overwritten
     assert "level_db" in c.tool("guide") and "sf.physics.liquid" in c.tool("guide") and len(c.tool("guide")) < 8000 and "contact_ms" in c.tool("guide", nodes=["sf.physics.impact"])
