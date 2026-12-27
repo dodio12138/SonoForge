@@ -55,7 +55,8 @@ It runs the Claude Code command line (`claude -p`) in the background, which has 
 - **Seed**: the same seed gives exactly the same sound; another seed gives a variant.
 - **A / B**: two slots to compare. **Undo and redo** (⌘Z, ⇧⌘Z) cover every kind of edit.
 - **Export** writes a 16-bit, 24-bit or 32-bit float WAV.
-- **Keys**: space plays and stops, R picks a random seed, A and B play the two slots.
+- **Autoplay** plays a sound after every change. **Loop** repeats it, and goes on with the new sound while you turn a value.
+- **Keys**: space plays and stops, L switches the loop, R picks a random seed, A and B play the two slots.
 
 ## Comparing with recordings
 
