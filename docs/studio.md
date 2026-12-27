@@ -1,51 +1,65 @@
 # SonoForge Studio
 
-本地网页界面。先构建引擎，再启动：
+English · [中文](studio.zh-CN.md)
+
+The Studio is a web page served from your own computer. Build the engine first, then start it:
 
 ```bash
 python3 tools/studio/server.py
 ```
 
-打开 <http://127.0.0.1:8765>。
+Open <http://127.0.0.1:8765>.
 
-- **语言**：默认英文，右上角切换中文。界面文字、预设说明和参数名都来自 `tools/studio/web/zh.js` 这一张对照表；新增文字时在代码里写英文，再补一行中文，`python_i18n` 测试会查漏。
-- **介绍页**：`/home.html`，点左上角的名字进入。页面里的声音由 `tools/studio/home/build.py` 预先渲染。
-- **描述一个声音**（页面下方的输入框）：写一句话，AI 设计节点图、自己测量检查，约一分钟。需要 `python/requirements.txt` 里的库和已登录的 Claude Code 命令行。回车发送，Shift + 回车换行。每次发送都会用到付费额度，单次最多约 1 美元（按标价），随时可以取消。
-- **听完再改**：给每一版选“像 / 差一点 / 不像”，勾选或在输入框写出哪里不对，AI 只改相关的声源。界面列出改了什么，旧版都留着；从哪一版提意见，就从哪一版往下改。手动调过的参数不会带进 AI 的下一版。
-- 描述生成的声音和评价存在本机 `described/`（不进仓库）；满意的用“保存工程”存到 `projects/`。
-- 左侧选择预设 / 示例 / 我的工程；拖动语义参数滑块即时重新渲染，松手自动播放，并显示每个宏实际驱动的 DSP 参数（如 `→ resonator.fundamental_hz = 527.5 Hz`）。
-- 波形（点击任意位置从该处播放）、对数频谱（标出主频与频谱重心）、时长、峰值和 RMS。
-- 随机种子（‹ › 和“随机”），A / B 两个槽位对比试听与载入参数。
-- 导出 16 / 24 / 32f WAV；“保存工程”把当前宏参数和种子另存到 `projects/`。
-- **高级模式**：按节点展开全部 DSP 参数（由注册表元数据自动生成：频率/时间用对数滑块，枚举用下拉框），可旁路节点；被宏驱动的参数只读并显示实时值；引擎报错的参数会标红。A/B 和“保存工程”都会带上这些修改。
-- **节点图**：可视化编辑整张声音图——拖动节点、从输出端口拖线到输入端口连线（不兼容的类型、声道数和环会被即时拦截并提示）、选中后按 Delete 删除、从注册表添加任意节点、为事件端口添加/调整触发时间；滚轮缩放、拖动空白处平移。点击诊断条目可跳到出错节点。
-- **撤销 / 重做**（⌘Z / ⇧⌘Z）覆盖所有模式的编辑；所有模式共享同一份工程文档，A/B、导出、保存都基于它。
-- 快捷键：空格 播放/停止，R 随机种子，A / B 播放对应槽位。
-- **声音对比**（右上角“声音对比”，<http://127.0.0.1:8765/compare.html>）：每个校准预设与它的真实参考录音逐一对照。两段按响度对齐并逐样本同步播放，按 A / B（或 Tab）随时切换而不中断；也可以先 A 后 B 连续播放、循环、点击波形定位。页面显示总相似度和各项丢分（音色、音色随时间、衰减、亮度、起音、立体声），并叠加画出响度包络、长期频谱、亮度轨迹、起音前 30 ms、各频段立体声宽度，以及两段的时频图。需要 numpy，且参考录音在本机 `reference/` 下（见 [calibration.md](calibration.md)）。
+## Connect an AI
 
-- **听测**（右上角“听测”，<http://127.0.0.1:8765/listen.html>）：2AFC“哪个是合成的”与 MUSHRA 式真实感评分。所有声音统一到 −23 LUFS，MUSHRA 里藏有真实录音本身和 3.5 kHz 低通锚点，条件包括当前预设、重构前的 v0.7 基线和 `python/evaluation/candidates/` 里的候选。结果只写到本机 `listening/results.jsonl`；汇总页给出各条件平均分、2AFC 正确率和客观分与听感的相关。
+Sounds are made and changed mainly from your own AI conversation. It shares the sound open in the page through the MCP server [`tools/mcp/server.py`](../tools/mcp/server.py). The server talks only to the Studio on this computer and starts no other model, so the only usage is that conversation's own.
 
-服务只监听 127.0.0.1，通过 `sonoforge render --json` 调用引擎；除描述生成、对比页和听测需要 numpy / scipy 外，只依赖 Python 标准库。
+**You need** a running Studio and the packages in `python/requirements.txt`, which measure the sound and draw its spectrogram.
 
-## 让 AI 接入
+**To connect**, use Claude Code in this repository: `.mcp.json` already names the server, and you are asked once whether to allow it. For anything else, press **Connect an AI** at the top right and copy the command. There is one for Claude Code, one for Codex, and a general configuration. Run it, then start a new conversation.
 
-[`tools/mcp/server.py`](../tools/mcp/server.py) 是一个 MCP 服务（只用 Python 标准库），AI 通过它和网页共用同一个打开的声音。它只连本机的 Studio，不启动模型，也不花钱。
+**Then just say it**: "make the sound of …", or "look at the sound I have open, it is too dull".
 
-在本项目里用 Claude Code 时，根目录的 `.mcp.json` 已经配好，第一次会问你是否允许。其他目录或其他 AI 工具，点 Studio 右上角“接入 AI”，复制写好路径的命令，例如：
-
-```bash
-claude mcp add sonoforge -- python3 /path/to/SonoForge/tools/mcp/server.py
-```
-
-| 工具 | 作用 |
+| Tool | What it does |
 |---|---|
-| `look` | 当前声音的节点、参数、触发时间、测量结果、频谱图，以及你的评价 |
-| `change` | 改几个值，如 `hit.contact_ms`、`hit.at_s`、`macro.名字`、`seed`。引擎不接受就什么都不改 |
-| `sounds`、`open` | 列出声音；在网页里打开一个 |
-| `guide` | 设计稿格式、节点和参数的说明 |
-| `create` | 用设计稿做一个新声音，或某个声音的下一版，不覆盖旧版 |
+| `look` | the open sound: nodes, parameters, trigger times, measurements, a spectrogram, and your verdict |
+| `change` | sets values such as `hit.contact_ms`, `hit.at_s`, `macro.name` or `seed`; if the engine refuses, nothing changes |
+| `sounds`, `open` | list the sounds; open one in the page |
+| `guide` | the design sheet format, the nodes and their parameters |
+| `create` | makes a new sound, or the next version of one, from a design sheet; nothing is overwritten |
 
-- 网页显示 AI 改动的一句原因，鼠标停在上面能看到具体改了哪些值；点“撤销”或 ⌘Z 退回。
-- 你和 AI 同时改时，以你的为准：AI 会被要求重新看一遍再改。
-- `change` 的结果没有自动保存，满意就用“保存工程”。`create` 会存成新的一版。
-- Studio 不在默认地址时，设置环境变量 `SONOFORGE_STUDIO`。
+- The AI cannot hear. It goes by measurements and by what you say. Whether it sounds right is for you to decide.
+- The page shows one sentence on why the AI changed something. Rest the pointer on it to see the values. Undo, or ⌘Z, takes the change back.
+- If you and the AI change the sound at the same moment, yours stands, and the AI has to look again.
+- What `change` does is not saved by itself: use Save project. `create` always keeps a new version.
+- If the Studio is not at its usual address, set `SONOFORGE_STUDIO`. The commands under Connect an AI include it when it is needed.
+
+## The box at the bottom
+
+This is for when no AI conversation is open. Write a description and press Create, or open a version, write what is wrong and press Revise. Enter sends, Shift + Enter starts a new line.
+
+It is a separate route from MCP. The box starts the Claude Code command line (`claude -p`) in the background, which has to be installed and signed in, and **each run is billed separately**. A run takes about a minute, makes no further revisions once $1 is spent at list price, and can be cancelled. It sees only the description, the last design sheet, the measurements and your remarks. Values you changed by hand do not carry over.
+
+## The page
+
+- **Language**: English by default; the switch is at the top right. Every text, preset description and parameter name comes from one table, `tools/studio/web/zh.js`. Write new text in English in the code and add a line of Chinese; the `python_i18n` test finds what is missing.
+- **Introduction**: `/home.html`, behind the name at the top left. `tools/studio/home/build.py` renders its sounds.
+- **Your verdict**: choose Yes, Almost or No for each version, and tick or write what is wrong. A connected AI reads it.
+- Sounds made this way, and your verdicts, are kept on this computer in `described/`, outside the repository. Save project copies one to `projects/`.
+- **Simple**: the sliders of a preset. The sound is rendered again as you move them and plays when you let go. Below each slider are the parameters it drives.
+- **Advanced**: every parameter of every node. Nodes can be switched off. Parameters driven by a slider are read-only here, and those the engine refuses are marked.
+- **Graph**: drag nodes; drag from an output to an input to connect; Delete removes the selection; add nodes and trigger times on the right. Connections that cannot work are refused at once. Scroll to zoom, drag the background to pan.
+- **Waveform and spectrum**: click the waveform to play from there.
+- **Seed**: the same seed gives exactly the same sound; another seed gives a variant.
+- **A / B**: two slots to compare. **Undo and redo** (⌘Z, ⇧⌘Z) cover every kind of edit.
+- **Export** writes a 16-bit, 24-bit or 32-bit float WAV.
+- **Keys**: space plays and stops, R picks a random seed, A and B play the two slots.
+
+## Comparing with recordings
+
+These two pages need the reference recordings, which are not in the repository (see [reference/taira-komori](../reference/taira-komori/README.md)), and numpy and scipy.
+
+- **Compare** (`/compare.html`) puts each calibrated preset beside its recording. Both are matched in loudness and play in step, so A, B or Tab switches between them without a break. It shows the similarity score, where the two differ, and plots of loudness, spectrum, brightness, attack and stereo width.
+- **Listening test** (`/listen.html`) asks which of two sounds is synthetic (2AFC), or has you score how real each one seems (MUSHRA). All sounds are set to −23 LUFS. Results stay on this computer in `listening/results.jsonl`.
+
+The server listens only on 127.0.0.1, refuses requests from other web sites, and runs the engine through `sonoforge render --json`.

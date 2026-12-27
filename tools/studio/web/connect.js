@@ -5,9 +5,10 @@ const setup = { path: "", agent: "Claude Code" };
 const quoted = (s) => (/^[\w./:=-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`);
 const elsewhere = () => location.origin !== "http://127.0.0.1:8765" && location.origin !== "http://localhost:8765";
 
+// The name goes before -e: that option takes every word up to the next one.
 const AGENTS = {
   "Claude Code": { where: t("Run it in a terminal, then start a new conversation"),
-    text: () => `claude mcp add --scope user ${elsewhere() ? `-e SONOFORGE_STUDIO=${location.origin} ` : ""}sonoforge -- python3 ${quoted(setup.path)}` },
+    text: () => `claude mcp add --scope user sonoforge ${elsewhere() ? `-e SONOFORGE_STUDIO=${location.origin} ` : ""}-- python3 ${quoted(setup.path)}` },
   Codex: { where: t("Run it in a terminal, then start a new conversation"),
     text: () => `codex mcp add sonoforge ${elsewhere() ? `--env SONOFORGE_STUDIO=${location.origin} ` : ""}-- python3 ${quoted(setup.path)}` },
   Other: { where: t("Add this to its MCP settings"),

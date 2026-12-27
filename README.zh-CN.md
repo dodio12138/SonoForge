@@ -49,37 +49,41 @@ cmake --build --preset release
 python3 tools/studio/server.py
 ```
 
-浏览器打开 <http://127.0.0.1:8765>：选预设、拖滑块、连节点、换种子、导出 WAV。右上角可以切换中文和英文。介绍页在 <http://127.0.0.1:8765/home.html>。[完整说明](docs/studio.md)
+浏览器打开 <http://127.0.0.1:8765>：选预设、拖滑块、连节点、换种子、导出 WAV。右上角可以切换中文和英文。介绍页在 <http://127.0.0.1:8765/home.html>。[完整说明](docs/studio.zh-CN.md)
 
 ![Studio 的简单模式](docs/images/studio.png)
 
-### 用描述生成声音
+### 和 AI 一起做声音
 
-需要 Python 依赖，以及已登录的 [Claude Code](https://claude.com/claude-code) 命令行：
+你平时用的 AI（Claude Code、Codex 等）通过 MCP 接进 Studio，和你共用网页上打开的那个声音。
 
-```bash
-python3 -m pip install -r python/requirements.txt
-```
+1. 装好测量声音用的 Python 库，并让 Studio 开着：
 
-在编辑界面下方的输入框写一句描述，点“生成”。听完选“像 / 差一点 / 不像”，说哪里不对，再点“修改”。每一版都留着，可以来回切换。
+   ```bash
+   python3 -m pip install -r python/requirements.txt
+   ```
 
-也可以用命令行：
+2. 接入 AI。在本项目文件夹里，Claude Code 会自己找到服务，第一次问你是否允许 `sonoforge`。其他文件夹或其他 AI，点 Studio 右上角“接入 AI”，复制命令去运行。
+
+3. 新开一个对话，直接说要什么：
+
+   > 做一个声音：把水壶里的水倒进玻璃杯，快满时停下。
+
+   > 看看我现在打开的声音，太尖了。
+
+AI 能看到参数、测量结果、频谱图和你的评价。它一改，网页马上跟着变并播放，不满意就点“撤销”。新做的声音和新的一版都会另存，不覆盖旧的。SonoForge 不会另外启动模型，用的只是你这个对话自己的额度。[有哪些工具、怎么工作](docs/studio.zh-CN.md#接入-ai)
+
+#### 没开 AI 对话时
+
+Studio 下方的输入框也能做同样的事。它会在后台启动 [Claude Code](https://claude.com/claude-code) 命令行，需要先装好并登录，**每点一次“生成”或“修改”都单独计费**：实测约一分钟，按标价 0.15–1.2 美元，花到 1 美元就不再追加修改。写脚本时可以用：
 
 ```bash
 python3 python/semantic/describe.py "把水壶里的水倒进玻璃杯，快满时停下" -o build/water
 ```
 
-听 `build/water/v1.wav`，哪里不对就直接说，它会改出 `v2`：
-
 ```bash
 python3 python/semantic/describe.py --revise build/water "太糊，太闷"
 ```
-
-实测每次约一分钟，按标价约 0.15–1.2 美元，默认花到 1 美元就停止追加修改。
-
-### 让 AI 直接在 Studio 里调
-
-仓库自带一个 MCP 服务。Studio 开着的时候，在本项目里打开 Claude Code，第一次同意使用 `sonoforge`；其他目录或其他 AI，点右上角“接入 AI”复制命令。然后就可以直接说“看看我现在打开的声音，太尖了”。AI 能看到参数、测量结果、频谱图和你的评价；它一改，网页马上跟着变并播放，不满意就点“撤销”。这样不会另外启动模型。[怎么接、有哪些工具](docs/studio.md#让-ai-接入)
 
 ### 构建网页版
 
@@ -127,8 +131,8 @@ python3 -m http.server --bind 127.0.0.1 -d build/site
 |---|---|
 | 引擎、节点图格式、命令行、离线渲染、实时播放 | 可用，有自动测试 |
 | Studio 编辑界面 | 可用 |
-| 描述生成和按反馈修改 | Studio 和命令行都可用；引擎没有的机制（如人声）会直接说做不了 |
-| AI 接入（MCP） | 可用，需要 Studio 在本机运行 |
+| 通过 MCP 和 AI 一起做、改声音 | 可用，需要 Studio 在本机运行 |
+| Studio 的输入框和 `describe.py` | 命令行真实用过；输入框目前只用假模型走通过 |
 | [静态网页版](https://dodio12138.github.io/sonoforge/) | 已上线，不含 AI |
 | Faust 节点 | 可选，默认关闭 |
 
@@ -163,7 +167,7 @@ ctest --preset release -j4
 
 ## 文档
 
-- 入门：[Studio 界面](docs/studio.md) · [描述生成](python/semantic/README.md)
+- 入门：[Studio 界面](docs/studio.zh-CN.md) · [描述生成](python/semantic/README.md)
 - 参考：[节点图格式](docs/soundgraph-schema.md) · [节点库](docs/dsp-node-contract.md) · [架构](docs/architecture.md) · [依赖](docs/dependencies.md)
 - 原理：[物理发声机制](docs/physics-synthesis.md) · [覆盖范围](docs/coverage.md) · [文献调研](reports/程序化音效发声机制调研.md) · [最初的设计文档](docs/design/SonoForge_技术架构与SoundGraph_v0.1.md)
 

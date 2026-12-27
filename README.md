@@ -53,17 +53,29 @@ Then open <http://127.0.0.1:8765>: choose a preset, move sliders, connect nodes,
 
 ![The Studio in its simple mode](docs/images/studio.png)
 
-### Make a sound from a description
+### Work on sounds with an AI
 
-This needs some Python packages and the [Claude Code](https://claude.com/claude-code) command line, signed in:
+The AI you already use, such as Claude Code or Codex, connects to the Studio over MCP. You both work on the sound that is open in the page.
 
-```bash
-python3 -m pip install -r python/requirements.txt
-```
+1. Install the Python packages that measure sounds, and keep the Studio running:
 
-Write a sentence in the box at the bottom of the Studio and press Create. Listen, choose Yes, Almost or No, say what is wrong and press Revise. Every version is kept.
+   ```bash
+   python3 -m pip install -r python/requirements.txt
+   ```
 
-The same from the command line:
+2. Connect your AI. In this folder Claude Code finds the server by itself and asks once whether to allow `sonoforge`. For any other folder or AI, press **Connect an AI** in the Studio, copy the command and run it.
+
+3. Start a new conversation and say what you want:
+
+   > Make the sound of water poured from a jug into a glass, stopping when it is nearly full.
+
+   > Look at the sound I have open. It is too shrill.
+
+The AI reads the parameters, the measurements, a spectrogram and your verdict. What it changes appears and plays in your page at once, and Undo takes it back. A new sound, or a new version of one, is kept beside the earlier ones. SonoForge starts no other model: the only usage is your own conversation's. [The tools and how they behave](docs/studio.md#connect-an-ai)
+
+#### Without a conversation open
+
+The box at the bottom of the Studio does the same job on its own. It starts the [Claude Code](https://claude.com/claude-code) command line in the background, which has to be installed and signed in, **and every press of Create or Revise is billed separately**: about a minute and $0.15 to $1.20 at list price in our runs, with no further revisions once $1 is spent. For scripts:
 
 ```bash
 python3 python/semantic/describe.py "Water poured from a jug into a glass, stopping when it is nearly full" -o build/water
@@ -72,12 +84,6 @@ python3 python/semantic/describe.py "Water poured from a jug into a glass, stopp
 ```bash
 python3 python/semantic/describe.py --revise build/water "muddy, too dull"
 ```
-
-In our runs each step took about a minute and $0.15 to $1.20 at list price. By default a run stops adding revisions at $1.
-
-### Let an AI work in the Studio with you
-
-The repository contains an MCP server. With the Studio running, open Claude Code in this folder and allow `sonoforge` the first time. For another folder or another agent, press **Connect an AI** in the Studio and copy the command. Then say something like "look at the sound I have open, it is too shrill". The AI sees the parameters, the measurements, a spectrogram and your verdict. Its changes appear and play in your page at once, and Undo takes them back. No other model is started. [Tools and setup](docs/studio.md#让-ai-接入) (in Chinese)
 
 ### Build the web version
 
@@ -125,8 +131,8 @@ There are 31 kinds of node and 61 presets.
 |---|---|
 | Engine, graph format, command line, offline and real-time rendering | works, with automated tests |
 | Studio | works |
-| Sounds from a description, revised from feedback | works in the Studio and on the command line; says so when the engine lacks a mechanism |
-| AI access (MCP) | works while the Studio runs on this computer |
+| Making and revising sounds with an AI over MCP | works while the Studio runs on this computer |
+| The box in the Studio, and `describe.py` | the command line has been used for real; the box only with a scripted model so far |
 | [Static web version](https://dodio12138.github.io/sonoforge/) | online; no AI in it |
 | Faust nodes | optional, off by default |
 
@@ -161,9 +167,11 @@ ctest --preset release -j4
 
 ## Documentation
 
-These documents are in Chinese.
+- Start: [the Studio and its AI tools](docs/studio.md)
 
-- Start: [Studio](docs/studio.md) · [sounds from a description](python/semantic/README.md)
+The rest is in Chinese:
+
+- [Sounds from a description](python/semantic/README.md)
 - Reference: [graph format](docs/soundgraph-schema.md) · [nodes](docs/dsp-node-contract.md) · [architecture](docs/architecture.md) · [dependencies](docs/dependencies.md)
 - Background: [physical mechanisms](docs/physics-synthesis.md) · [coverage](docs/coverage.md) · [literature review](reports/程序化音效发声机制调研.md) · [original design](docs/design/SonoForge_技术架构与SoundGraph_v0.1.md)
 

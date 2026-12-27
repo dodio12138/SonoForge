@@ -2,6 +2,8 @@
 
 状态：第一步（`python/semantic/design.py`、`describe.py`）和第二步（Studio 界面，`tools/studio/described.py`、`web/describe.js`）已实现，第三步没有开始。费用上限按每次运行算（1 美元），不是按整个声音算；界面会显示一个声音累计花了多少。2026-12-26。
 
+> 这是动手前的方案和当时的测试，留作记录。后来多了一条更直接的路：AI 对话通过 MCP 直接接进 Studio，不必另外启动模型，现在以它为主，见 [Studio 指南](studio.zh-CN.md#接入-ai)。
+
 ## 第一步的结果
 
 3 句新描述，AI 各做带技能和不带技能两版，盲听，都没有经过听者反馈再改：

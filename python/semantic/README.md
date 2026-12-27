@@ -1,6 +1,10 @@
 # 语义层：文字生成声音
 
-有两套。**新做声音用 `describe.py`**，Studio 的“AI 设计”也用它（`tools/studio/described.py`）；`text_to_sound.py` 是旧版，Studio 只用它的“按关键词挑预设”。
+**平时做声音不用直接跑这里的脚本**：把你的 AI 对话通过 MCP 接进 Studio 就行，见[接入 AI](../../docs/studio.zh-CN.md#接入-ai)。这里是底层的代码：
+
+- `design.py`：设计稿 → 配平、测量过的节点图。MCP 的 `create` 和下面的 `describe.py` 都用它。
+- `describe.py`：不开 AI 对话时的另一条路，自己启动 Claude Code 命令行，单独计费。Studio 下方的输入框用的就是它（`tools/studio/described.py`）。
+- `text_to_sound.py`：早期版本，界面里已经不用，保留作离线的关键词映射。
 
 ## 描述 → 设计稿 → 声音（`describe.py`、`design.py`）
 
@@ -32,7 +36,5 @@ python3 python/semantic/describe.py --revise 目录 "听完的意见"
 ```bash
 python3 python/semantic/text_to_sound.py "沉重的铁剑猛击盾牌" --mode rules -o sword.json
 ```
-
-在 Studio 中：左上角选“按关键词挑预设”，结果作为新工程打开，可继续在简单模式 / 高级模式 / 节点图中修改并保存。
 
 测试：`tests/python/test_text_to_sound.py`（规则映射 + 用模拟客户端验证 Claude 请求格式、计划转换与修正循环，不联网、不计费）。
