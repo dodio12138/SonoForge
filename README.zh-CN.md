@@ -57,13 +57,13 @@ python3 tools/studio/server.py
 
 用你自己的 agent（Claude Code、Codex，或任何支持 MCP 的）接进网页，和你共用打开的那个声音。不用编译任何东西：
 
-1. 在终端运行一次。它下载一个小文件，并告诉 Claude Code 去哪里找它，电脑上有 Python 3 就行。
+1. 把这段话发给你的 agent，只需要一次。它会下载一个小文件并登记好，电脑上有 Python 3 就行。
 
-   ```bash
-   curl -fsSo ~/.sonoforge-mcp.py https://dodio12138.github.io/sonoforge/mcp.py && claude mcp add --scope user sonoforge -- python3 ~/.sonoforge-mcp.py
+   ```text
+   Add an MCP server named "sonoforge" for all my projects. Download https://dodio12138.github.io/sonoforge/mcp.py to ~/.sonoforge-mcp.py and register it as a stdio server that runs: python3 followed by the full path of that file. Then tell me to start a new conversation.
    ```
 
-   Codex 和其他 agent 的命令，在 Studio 右上角“接入 AI”里复制。
+   想自己动手，Studio 右上角“接入 AI”里有现成的终端命令。
 
 2. 和你的 agent 新开一个对话，打开[浏览器里的 Studio](https://dodio12138.github.io/sonoforge/studio.html)。
 3. 点“接入 AI”，再点“连接”。浏览器可能会问是否允许网页访问你的电脑，选允许。Chrome、Edge、Firefox 可以，Safari 不行。

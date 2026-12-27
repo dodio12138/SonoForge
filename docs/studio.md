@@ -18,7 +18,7 @@ This page is about the Studio on your own computer. [The one on the web](https:/
 
 **You need** a running Studio and the packages in `python/requirements.txt`, which measure the sound and draw its spectrogram.
 
-**To connect**, use Claude Code in this repository: `.mcp.json` already names the server, and you are asked once whether to allow it. For anything else, press **Connect an AI** at the top right and copy the command. There is one for Claude Code, one for Codex, and a general configuration. Run it, then start a new conversation.
+**To connect**, use Claude Code in this repository: `.mcp.json` already names the server, and you are asked once whether to allow it. For anything else, press **Connect an AI** at the top right. It opens with a request that any agent can carry out itself: send it, then start a new conversation. The other tabs have terminal commands and a settings file.
 
 **Then just say it**: "make the sound of …", or "look at the sound I have open, it is too dull".
 
