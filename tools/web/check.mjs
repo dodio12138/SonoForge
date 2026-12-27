@@ -17,7 +17,7 @@ const samples = (b) => new Float32Array(b.buffer.slice(b.byteOffset + b.indexOf(
 const m = await create({ print() {}, printErr() {} });
 const takes = [];
 let bad = 0, worst = [-999, ""], slow = 0, fast = 0;
-for (const f of readdirSync(join(root, "presets")).filter((_, i) => i % parts === part)) {
+for (const f of readdirSync(join(root, "presets")).filter((f) => f.endsWith(".sfgraph.json")).filter((_, i) => i % parts === part)) {
   const path = join(root, "presets", f), out = join(tmp, "n.wav");
   let t = performance.now();
   execFileSync(join(root, "build/release/sonoforge"), ["render", path, "-o", out, "--bit-depth", "32f"], { stdio: "ignore" });
