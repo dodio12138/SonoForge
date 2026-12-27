@@ -58,7 +58,7 @@ Then open <http://127.0.0.1:8765>: choose a preset, move sliders, connect nodes,
 Your own agent, such as Claude Code, Codex or anything else that speaks MCP, connects to the page. You both work on the sound that is open in it. Nothing has to be built:
 
 1. Open [the Studio in the browser](https://dodio12138.github.io/sonoforge/studio.html) and press **Connect an AI**.
-2. Copy the command, run it in a terminal, and start a new conversation with your agent.
+2. Copy the command and run it in a terminal. This is needed once: it downloads one small file and tells your agent about it. Nothing else has to be installed except Python 3. Then start a new conversation with your agent.
 3. Press **Connect** in the page. The browser may ask whether the page may reach your own computer; allow it. Chrome, Edge and Firefox can do this, Safari cannot.
 
 Then say what you want:

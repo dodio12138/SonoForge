@@ -58,7 +58,7 @@ python3 tools/studio/server.py
 用你自己的 agent（Claude Code、Codex，或任何支持 MCP 的）接进网页，和你共用打开的那个声音。不用编译任何东西：
 
 1. 打开[浏览器里的 Studio](https://dodio12138.github.io/sonoforge/studio.html)，点“接入 AI”。
-2. 复制命令，在终端运行，然后和你的 agent 新开一个对话。
+2. 复制命令，在终端运行。只需要一次：它下载一个小文件，并告诉你的 agent 去哪里找它。电脑上有 Python 3 就行，不用装别的库。然后和你的 agent 新开一个对话。
 3. 回到网页点“连接”。浏览器可能会问是否允许网页访问你的电脑，选允许。Chrome、Edge、Firefox 可以，Safari 不行。
 
 然后直接说要什么：
