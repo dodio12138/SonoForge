@@ -10,6 +10,8 @@ python3 tools/studio/server.py
 
 打开 <http://127.0.0.1:8765>。
 
+![Studio 的简单模式](images/studio.png)
+
 - **语言**：默认英文，右上角切换中文。界面文字、预设说明和参数名都来自 `tools/studio/web/zh.js` 这一张对照表；新增文字时在代码里写英文，再补一行中文，`python_i18n` 测试会查漏。
 - **介绍页**：`/home.html`，点左上角的名字进入。页面里的声音由 `tools/studio/home/build.py` 预先渲染。
 - **评价**：给每一版选“像 / 差一点 / 不像”，勾选哪里不对，或在下方输入框里写。接入的 AI 能读到这些话。

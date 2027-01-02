@@ -10,6 +10,8 @@ python3 tools/studio/server.py
 
 Open <http://127.0.0.1:8765>.
 
+![The Studio in its simple mode](images/studio.png)
+
 ## Connect an AI
 
 Sounds are made and changed mainly from your own AI conversation. It shares the sound open in the page through the MCP server [`tools/mcp/server.py`](../tools/mcp/server.py). Any agent that speaks MCP will do. The server talks only to this computer.
